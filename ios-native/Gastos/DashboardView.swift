@@ -253,25 +253,38 @@ struct DashboardView: View {
                 if totalesPorMes.isEmpty {
                     mensajeVacio(icono: "chart.bar", texto: "Registra un gasto para ver la evolución")
                 } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .bottom, spacing: 16) {
-                            ForEach(totalesPorMes, id: \.0) { mes, val in
-                                let ratio = maxMes > 0 ? val / maxMes : 0
-                                VStack(spacing: 6) {
-                                    Text("\(Int(ratio * 100))%")
-                                        .font(.caption2)
-                                        .foregroundStyle(Tema.textoSecundario)
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(Tema.gradienteAcento)
-                                        .frame(width: 36, height: max(8, ratio * 96))
-                                    Text(abrevMes(mes))
-                                        .font(.caption2)
-                                        .foregroundStyle(Tema.textoSecundario)
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .bottom, spacing: 16) {
+                                ForEach(totalesPorMes, id: \.0) { mes, val in
+                                    let ratio = maxMes > 0 ? val / maxMes : 0
+                                    VStack(spacing: 6) {
+                                        Text("\(Int(ratio * 100))%")
+                                            .font(.caption2)
+                                            .foregroundStyle(Tema.textoSecundario)
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(Tema.gradienteAcento)
+                                            .frame(width: 36, height: max(8, ratio * 96))
+                                        Text(abrevMes(mes))
+                                            .font(.caption2)
+                                            .foregroundStyle(Tema.textoSecundario)
+                                    }
+                                    .frame(width: 44, alignment: .bottom)
+                                    .id(mes)
                                 }
-                                .frame(width: 44, alignment: .bottom)
+                            }
+                            .padding(.vertical, 2)
+                        }
+                        .onAppear {
+                            if let ultimo = totalesPorMes.last?.0 {
+                                proxy.scrollTo(ultimo, anchor: .trailing)
                             }
                         }
-                        .padding(.vertical, 2)
+                        .onChange(of: totalesPorMes.map(\.0)) { _ in
+                            if let ultimo = totalesPorMes.last?.0 {
+                                proxy.scrollTo(ultimo, anchor: .trailing)
+                            }
+                        }
                     }
                 }
             }

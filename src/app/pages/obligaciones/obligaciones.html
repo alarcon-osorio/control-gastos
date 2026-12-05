@@ -81,7 +81,7 @@
         <p class="empty">Sin obligaciones en este grupo.</p>
       } @else {
         <ul class="oblig-list">
-          @for (ob of obligacionesService.porGrupo().dia10; track ob.id) {
+          @for (ob of grupoOrdenado(obligacionesService.porGrupo().dia10); track ob.id) {
             <li class="oblig-item" [class.paid]="pagadas()(ob.id)">
               <label class="oblig-check">
                 <input type="checkbox" [checked]="pagadas()(ob.id)" (change)="alternar(ob)" />
@@ -103,7 +103,7 @@
         <p class="empty">Sin obligaciones en este grupo.</p>
       } @else {
         <ul class="oblig-list">
-          @for (ob of obligacionesService.porGrupo().dia25; track ob.id) {
+          @for (ob of grupoOrdenado(obligacionesService.porGrupo().dia25); track ob.id) {
             <li class="oblig-item" [class.paid]="pagadas()(ob.id)">
               <label class="oblig-check">
                 <input type="checkbox" [checked]="pagadas()(ob.id)" (change)="alternar(ob)" />
@@ -125,7 +125,7 @@
         <p class="empty">Sin obligaciones en este grupo.</p>
       } @else {
         <ul class="oblig-list">
-          @for (ob of obligacionesService.porGrupo().hormigas; track ob.id) {
+          @for (ob of grupoOrdenado(obligacionesService.porGrupo().hormigas); track ob.id) {
             <li class="oblig-item" [class.paid]="pagadas()(ob.id)">
               <label class="oblig-check">
                 <input type="checkbox" [checked]="pagadas()(ob.id)" (change)="alternar(ob)" />

@@ -130,7 +130,7 @@
       @if (porMes().length === 0) {
         <p class="empty">Aún no hay datos para graficar.</p>
       } @else {
-        <div class="bar-chart" appHorizontalScroll>
+        <div class="bar-chart" appHorizontalScroll [scrollToEnd]="true">
           @for (item of porMes(); track item.mes) {
             <div class="bar-col" [title]="etiquetaMes(item.mes) + ': ' + formatearMoneda(item.total)">
               <div class="bar-track">

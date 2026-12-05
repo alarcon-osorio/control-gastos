@@ -119,8 +119,19 @@ struct ObligacionesView: View {
         }
     }
 
+    private func grupoOrdenado(_ grupo: [Obligacion], service: ObligacionesService) -> [Obligacion] {
+        let indexed = Array(grupo.enumerated())
+        return indexed.sorted { a, b in
+            let pa = service.estaPagada(obligacionId: a.element.id, mes: mesActual)
+            let pb = service.estaPagada(obligacionId: b.element.id, mes: mesActual)
+            if pa != pb { return pa && !pb }
+            return a.offset < b.offset
+        }.map(\.element)
+    }
+
     private func grupoCard(titulo: String, icono: String, grupo: [Obligacion], service: ObligacionesService) -> some View {
-        Tarjeta {
+        let grupo = grupoOrdenado(grupo, service: service)
+        return Tarjeta {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     SeccionTitulo(titulo: titulo, icono: icono)

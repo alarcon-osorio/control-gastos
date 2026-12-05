@@ -45,6 +45,16 @@ export class Obligaciones {
     this.parametrosService.nombresPorTipo('categoria'),
   );
 
+  grupoOrdenado(grupo: Obligacion[]): Obligacion[] {
+    const mes = this.mes();
+    return [...grupo].sort((a, b) => {
+      const pa = this.obligacionesService.estaPagada(a.id, mes);
+      const pb = this.obligacionesService.estaPagada(b.id, mes);
+      if (pa !== pb) return pa ? -1 : 1;
+      return 0;
+    });
+  }
+
   constructor() {
     Promise.all([
       this.obligacionesService.cargar(this.usuarioId),

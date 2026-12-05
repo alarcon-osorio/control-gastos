@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
 
 /**
  * Convierte un contenedor con overflow horizontal en uno que se puede
@@ -10,11 +10,14 @@ import { Directive, ElementRef, HostListener, OnDestroy, OnInit } from '@angular
   standalone: true,
 })
 export class HorizontalScrollDirective implements OnInit, OnDestroy {
+  @Input() scrollToEnd = false;
+
   private readonly el: HTMLElement;
   private isDown = false;
   private startX = 0;
   private scrollLeft = 0;
   private wheelHandler!: (e: WheelEvent) => void;
+  private observer?: MutationObserver;
 
   constructor(el: ElementRef<HTMLElement>) {
     this.el = el.nativeElement;
@@ -31,10 +34,22 @@ export class HorizontalScrollDirective implements OnInit, OnDestroy {
       }
     };
     this.el.addEventListener('wheel', this.wheelHandler, { passive: false });
+    if (this.scrollToEnd) {
+      this.irAlFinal();
+      this.observer = new MutationObserver(() => this.irAlFinal());
+      this.observer.observe(this.el, { childList: true, subtree: true });
+    }
+  }
+
+  private irAlFinal(): void {
+    requestAnimationFrame(() => {
+      this.el.scrollLeft = this.el.scrollWidth;
+    });
   }
 
   ngOnDestroy(): void {
     this.el.removeEventListener('wheel', this.wheelHandler);
+    this.observer?.disconnect();
   }
 
   @HostListener('mousedown', ['$event'])

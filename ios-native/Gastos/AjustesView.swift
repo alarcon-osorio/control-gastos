@@ -123,6 +123,37 @@ struct AjustesView: View {
 
                 Divisor()
 
+                NavigationLink {
+                    ParametrosView()
+                } label: {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle()
+                                .fill(Tema.azul.opacity(0.20))
+                                .frame(width: 38, height: 38)
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Tema.azul)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Parámetros")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                            Text("Categorías y métodos de pago")
+                                .font(.caption2)
+                                .foregroundStyle(Tema.textoSuave)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(Tema.textoSuave)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                Divisor()
+
                 VStack(alignment: .leading, spacing: 8) {
                     EtiquetaCampo(titulo: "Moneda activa")
                     CampoSeleccion(

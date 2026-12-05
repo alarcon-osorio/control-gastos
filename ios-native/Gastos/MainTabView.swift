@@ -48,13 +48,9 @@ struct MainTabView: View {
                 .tabItem { Label("Obligaciones", systemImage: "checklist") }
                 .tag(2)
 
-            NavigationStack { ParametrosView() }
-                .tabItem { Label("Parámetros", systemImage: "slider.horizontal.3") }
-                .tag(3)
-
             NavigationStack { AjustesView() }
                 .tabItem { Label("Ajustes", systemImage: "gearshape.fill") }
-                .tag(4)
+                .tag(3)
         }
         .tint(.white)
         .preferredColorScheme(.dark)

@@ -1,0 +1,65 @@
+<section class="bank-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">FINANZAS CONECTADAS</p>
+      <h1>Conexiones bancarias</h1>
+      <p class="subtitle">Prueba la importación automática de movimientos sin conectar una cuenta real.</p>
+    </div>
+    <span class="demo-pill">● MODO SIMULADOR</span>
+  </header>
+
+  <div class="notice" role="note">
+    <strong>Entorno de demostración</strong>
+    <span>Los movimientos y el saldo son ficticios. No se consulta ni modifica tu cuenta real de Nequi.</span>
+  </div>
+
+  @if (mensaje()) { <p class="alert success" role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p class="alert failure" role="alert">{{ error() }}</p> }
+
+  <section class="bank-card">
+    <div class="bank-card-top">
+      <div class="institution">
+        <span class="bank-icon">N</span>
+        <div><strong>Nequi</strong><small>Billetera de demostración</small></div>
+      </div>
+      <span class="status" [class.connected]="conexion()?.estado === 'activa'">
+        {{ conexion()?.estado === 'activa' ? 'Conectada' : 'Sin conectar' }}
+      </span>
+    </div>
+    <div class="bank-card-bottom">
+      <div><small>Proveedor</small><strong>Simulador local</strong></div>
+      <div><small>Última sincronización</small><strong>{{ conexion()?.ultima_sincronizacion ? (conexion()?.ultima_sincronizacion | date:'dd/MM/yyyy, h:mm a') : 'Sin sincronizar' }}</strong></div>
+    </div>
+    <button class="primary-btn" type="button" (click)="sincronizar()" [disabled]="sincronizando()">
+      @if (sincronizando()) { <span class="spinner"></span> Generando movimientos… }
+      @else { ↻ {{ conexion() ? 'Sincronizar nuevamente' : 'Conectar cuenta de demostración' }} }
+    </button>
+  </section>
+
+  <div class="metrics">
+    <article class="metric"><small>Débitos de prueba</small><strong>{{ totalDebitos() | number:'1.0-0' }} <small>COP</small></strong></article>
+    <article class="metric"><small>Movimientos por revisar</small><strong>{{ pendientes() }}</strong></article>
+  </div>
+
+  <section class="transactions">
+    <div class="section-title"><div><h2>Movimientos importados</h2><p>Los movimientos no se convierten en gastos automáticamente.</p></div><span>{{ movimientos().length }} registros</span></div>
+    @if (cargando()) {
+      <div class="empty">Consultando movimientos…</div>
+    } @else if (!movimientos().length) {
+      <div class="empty"><span class="empty-icon">⇄</span><strong>Aún no hay movimientos</strong><span>Ejecuta el simulador para generar transacciones ficticias.</span></div>
+    } @else {
+      <div class="transaction-list">
+        @for (mov of movimientos(); track mov.id) {
+          <article class="transaction">
+            <span class="movement-icon" [class.income]="mov.direccion === 'credito'">{{ mov.direccion === 'credito' ? '↓' : '↗' }}</span>
+            <div class="movement-info"><strong>{{ mov.descripcion }}</strong><small>{{ mov.fecha_transaccion | date:'dd MMM, h:mm a' }} · {{ mov.tipo_movimiento }}</small>
+              @if (mov.es_transferencia_propia) { <span class="tag transfer">Transferencia propia · No es gasto</span> }
+              @else { <span class="tag">{{ mov.estado_conciliacion === 'pendiente' ? 'Pendiente de revisión' : mov.estado_conciliacion }}</span> }
+            </div>
+            <strong class="amount" [class.income-text]="mov.direccion === 'credito'">{{ mov.direccion === 'credito' ? '+' : '−' }}{{ mov.monto | number:'1.0-0' }} <small>COP</small></strong>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</section>

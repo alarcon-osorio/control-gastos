@@ -15,7 +15,7 @@ final class AuthService: ObservableObject {
 
     private let claveInicioSesion = "gastos:sesionInicio"
     private let claveLlaveroSesion = "gastos:llaveroSesion"
-    private let duracionSesion: TimeInterval = 12 * 60 * 60
+    private let duracionSesion: TimeInterval = 7 * 24 * 60 * 60
 
     var tieneSesionBiometrica: Bool {
         #if os(iOS)
@@ -51,7 +51,7 @@ final class AuthService: ObservableObject {
         }
     }
 
-    // MARK: - Vigencia de la sesión (12 horas)
+    // MARK: - Vigencia de la sesión (7 días)
 
     private var inicioSesion: Date? {
         let valor = UserDefaults.standard.double(forKey: claveInicioSesion)
@@ -98,7 +98,7 @@ final class AuthService: ObservableObject {
         autenticado = false
         mostrarBienvenida = false
         requiereDesbloqueo = false
-        mensaje = "Tu sesión se cerró automáticamente después de 12 horas."
+        mensaje = "Tu sesión se cerró automáticamente después de 7 días."
         UserDefaults.standard.removeObject(forKey: claveInicioSesion)
     }
 

@@ -2,3 +2,85 @@
   display: block;
   min-height: 100vh;
 }
+
+.unlock {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(94, 234, 212, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(167, 139, 250, 0.14), transparent 45%),
+    #07111f;
+  color: #f8fafc;
+  z-index: 10000;
+}
+
+.unlock-card {
+  width: min(100%, 380px);
+  padding: 32px 28px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.unlock-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0d9488, #4f46e5);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.unlock-card h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.unlock-card p {
+  margin: 0;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.unlock-error {
+  margin-top: 14px !important;
+  color: #fca5a5 !important;
+  font-size: 13px;
+}
+
+.unlock-primary,
+.unlock-secondary {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.unlock-primary {
+  margin-top: 22px;
+  border: 0;
+  background: #14b8a6;
+  color: #052e2b;
+  font-weight: 700;
+}
+
+.unlock-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.unlock-secondary {
+  margin-top: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: transparent;
+  color: #cbd5e1;
+}

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -17,6 +18,7 @@ export class Login {
   readonly cargando = signal(false);
   readonly ofrecerPasskey = signal(false);
   readonly vista = signal<'login' | 'registro' | 'recuperar'>('login');
+  readonly esNativo = Capacitor.isNativePlatform();
 
   constructor(private readonly auth: AuthService, private readonly router: Router) {}
 
@@ -62,6 +64,10 @@ export class Login {
       }
       const res = await this.auth.login({ email, password });
       if (!res.ok) { this.error.set(res.mensaje); return; }
+      if (this.esNativo) {
+        await this.router.navigate(['/dashboard']);
+        return;
+      }
       this.ofrecerPasskey.set(true);
       this.mensaje.set('Sesión iniciada. Puedes activar el acceso con Face ID para la próxima vez.');
     } finally {

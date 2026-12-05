@@ -85,7 +85,7 @@
 		2603AB4B23F4A32119FD8123 /* WatchLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLoginView.swift; sourceTree = "<group>"; };
 		2CDF101923F55D0CE65D9DD0 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		2DFED0E8DEF2053BA188942C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		326DE0250998DB6FD336ADB1 /* Gastos.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Gastos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		326DE0250998DB6FD336ADB1 /* Gastos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Gastos.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		418212A77EDAF92748CECF22 /* GastosService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GastosService.swift; sourceTree = "<group>"; };
 		41887C32A4B5EDFD7AFC0930 /* WatchGastoFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGastoFormView.swift; sourceTree = "<group>"; };
 		434A9E98E046214E88AE6436 /* ObligacionesService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObligacionesService.swift; sourceTree = "<group>"; };
@@ -265,9 +265,6 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					B41C2E4BA53E44F59150466E = {
-						DevelopmentTeam = 3XU5NFC95T;
-					};
-					D9D49D56DF3BD063E5674E1A = {
 						DevelopmentTeam = 3XU5NFC95T;
 					};
 				};

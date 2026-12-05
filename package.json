@@ -9,7 +9,7 @@
     "test": "ng test",
     "cap:sync": "npm run build && npx cap sync",
     "cap:ios": "npm run build && npx cap sync ios && npx cap open ios",
-    "build:bundle": "npm run build && rm -f updates-bundle.zip && (cd dist/crud-usuarios/browser && zip -r ../../../updates-bundle.zip .)",
+    "build:bundle": "npm run build && rm -f updates-bundle.zip && (cd dist/crud-usuarios/browser && zip -r ../../../updates-bundle.zip . -x \"updates/*\")",
     "ota:publish": "npm run build:bundle && echo 'Sube updates-bundle.zip a tu hosting y actualiza public/updates/manifest.json'"
   },
   "private": true,
@@ -26,6 +26,7 @@
     "@capacitor/ios": "^8.5.3",
     "@capgo/capacitor-updater": "^8.54.0",
     "@supabase/supabase-js": "^2.117.3",
+    "capacitor-biometric-session": "file:./capacitor-biometric-session",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.16.0"

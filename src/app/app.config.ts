@@ -9,6 +9,7 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { routes } from './app.routes';
 import { AuthService } from './services/auth.service';
+import { BiometricSessionService } from './services/biometric-session.service';
 import { OtaUpdateService } from './services/ota-update.service';
 
 /** Espera a que Supabase resuelva la sesión antes de renderizar la app. */
@@ -23,6 +24,10 @@ function initOta(ota: OtaUpdateService): () => void {
   };
 }
 
+function initBiometrico(biometrica: BiometricSessionService): () => Promise<void> {
+  return () => biometrica.iniciar();
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -33,6 +38,12 @@ export const appConfig: ApplicationConfig = {
       provide: APP_INITIALIZER,
       useFactory: initAuth,
       deps: [AuthService],
+      multi: true,
+    } as Provider,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initBiometrico,
+      deps: [BiometricSessionService],
       multi: true,
     } as Provider,
     {

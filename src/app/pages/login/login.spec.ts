@@ -1,3 +1,22 @@
+const coreMocks = vi.hoisted(() => ({
+  esNativo: vi.fn(() => false),
+  plugin: {
+    isAvailable: vi.fn(),
+    hasSession: vi.fn(),
+    saveSession: vi.fn(),
+    readSession: vi.fn(),
+    clearSession: vi.fn(),
+  },
+}));
+
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: coreMocks.esNativo },
+}));
+
+vi.mock('capacitor-biometric-session', () => ({
+  BiometricSession: coreMocks.plugin,
+}));
+
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
@@ -11,6 +30,8 @@ describe('Login (integración con Supabase mock)', () => {
   let mock: ReturnType<typeof crearSupabaseMock>;
 
   beforeEach(async () => {
+    coreMocks.esNativo.mockReset();
+    coreMocks.esNativo.mockReturnValue(false);
     mock = crearSupabaseMock();
     await TestBed.configureTestingModule({
       imports: [Login],
@@ -57,6 +78,21 @@ describe('Login (integración con Supabase mock)', () => {
     expect(auth.autenticado()).toBeTruthy();
     expect(comp.ofrecerPasskey()).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('Activar Face ID');
+  });
+
+  it('en iOS nativo navega al dashboard sin ofrecer Passkey', async () => {
+    coreMocks.esNativo.mockReturnValue(true);
+    await auth.registrar({ nombre: 'Luis', email: 'luis@mail.com', password: 'secreto1' });
+    await auth.logout();
+    const fixture = TestBed.createComponent(Login);
+    const comp = fixture.componentInstance;
+    const navSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.btn-passkey')).toBeNull();
+    comp.form = { nombre: '', email: 'luis@mail.com', password: 'secreto1' };
+    await comp.submit();
+    expect(navSpy).toHaveBeenCalledWith(['/dashboard']);
+    expect(comp.ofrecerPasskey()).toBe(false);
   });
 
   it('permite continuar sin registrar una Passkey', () => {

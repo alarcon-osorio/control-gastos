@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Session, User, SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE } from './supabase.client';
+import { BiometricSessionService } from './biometric-session.service';
 import { Credenciales, Usuario, UsuarioInput } from '../models/usuario';
 
 type ResultadoAuth = { ok: boolean; mensaje: string };
@@ -13,6 +14,7 @@ type ResultadoAuth = { ok: boolean; mensaje: string };
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly supabase = inject(SUPABASE);
+  private readonly biometrica = inject(BiometricSessionService);
   private readonly usuarioActual = signal<Usuario | null>(null);
   readonly autenticado = computed(() => this.usuarioActual() !== null);
   readonly usuario = this.usuarioActual.asReadonly();
@@ -47,6 +49,7 @@ export class AuthService {
     if (!data.session) {
       return { ok: true, mensaje: 'Cuenta creada. Revisa tu correo para confirmar (si está activado).' };
     }
+    void this.biometrica.guardarSesion();
     return { ok: true, mensaje: 'Cuenta creada correctamente.' };
   }
 
@@ -55,6 +58,7 @@ export class AuthService {
       email: credenciales.email.trim().toLowerCase(), password: credenciales.password,
     });
     if (error) return { ok: false, mensaje: 'Email o contraseña incorrectos.' };
+    void this.biometrica.guardarSesion();
     return { ok: true, mensaje: 'Bienvenido.' };
   }
 
@@ -97,6 +101,7 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
+    await this.biometrica.limpiar();
     await this.supabase.auth.signOut();
     this.usuarioActual.set(null);
   }

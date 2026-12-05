@@ -53,6 +53,24 @@ export function crearSupabaseMock() {
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
       getSession: () => ok({ session: sesionActual }),
+      setSession: (
+        tokens: { access_token: string; refresh_token: string },
+      ): Promise<{ data: { session: unknown | null }; error: { message: string } | null }> => {
+        contador += 1;
+        const session = {
+          access_token: tokens.access_token,
+          refresh_token: tokens.refresh_token,
+          user: {
+            id: 'uuid-' + contador,
+            email: 'biometrico@mail.com',
+            created_at: '2026-01-01T00:00:00Z',
+            user_metadata: {},
+          },
+        };
+        sesionActual = session;
+        authCb?.('SIGNED_IN', session);
+        return Promise.resolve({ data: { session }, error: null });
+      },
       signUp: (opts: { email: string; password: string; options?: { data?: { nombre?: string } } }) => {
         contador += 1;
         const id = 'uuid-' + contador;

@@ -6,6 +6,8 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Usamos Face ID para desbloquear tu sesión de Gastos de forma segura.</string>
 	<key>CFBundleDisplayName</key>
         <string>Gastos</string>
 	<key>CFBundleExecutable</key>

@@ -65,7 +65,7 @@
         </button>
       </form>
 
-      @if (vista() === 'login' && modo() === 'login') {
+      @if (!esNativo && vista() === 'login' && modo() === 'login') {
         <div class="passkey-divider"><span>o también</span></div>
         <button type="button" class="btn btn-passkey btn-block" [disabled]="cargando()"
           (click)="entrarConPasskey()"><span aria-hidden="true">◉</span> Entrar con Face ID / Passkey</button>

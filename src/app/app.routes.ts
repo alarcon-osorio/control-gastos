@@ -44,6 +44,11 @@ export const routes: Routes = [
           import('./pages/obligaciones/obligaciones').then((m) => m.Obligaciones),
       },
       {
+        path: 'conexiones-bancarias',
+        loadComponent: () =>
+          import('./pages/conexiones-bancarias/conexiones-bancarias').then((m) => m.ConexionesBancarias),
+      },
+      {
         path: 'parametros',
         loadComponent: () =>
           import('./pages/parametros/parametros').then((m) => m.Parametros),

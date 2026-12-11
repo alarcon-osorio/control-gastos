@@ -5,12 +5,13 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:vercel": "npm run build && node scripts/build-ota.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "cap:sync": "npm run build && npx cap sync",
     "cap:ios": "npm run build && npx cap sync ios && npx cap open ios",
-    "build:bundle": "npm run build && rm -f updates-bundle.zip && (cd dist/crud-usuarios/browser && zip -r ../../../updates-bundle.zip . -x \"updates/*\")",
-    "ota:publish": "npm run build:bundle && echo 'Sube updates-bundle.zip a tu hosting y actualiza public/updates/manifest.json'"
+    "build:bundle": "npm run build:vercel",
+    "ota:publish": "npm run build:vercel"
   },
   "private": true,
   "packageManager": "npm@11.13.0",

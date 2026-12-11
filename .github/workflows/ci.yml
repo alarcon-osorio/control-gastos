@@ -6,12 +6,10 @@ on:
   pull_request:
     branches: [main]
 
-# Permisos mínimos para el token de GITHUB_TOKEN
 permissions:
   contents: read
   pull-requests: write
 
-# Cancela runs obsoletos del mismo ref
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -34,21 +32,18 @@ jobs:
         run: npm ci
 
       - name: Security audit (informativo)
-        # npm audit solo cubre dependencias conocidas (SCA básico).
-        # No se considera un análisis de seguridad completo.
         run: npm audit --audit-level=moderate || true
 
       - name: Run tests
         run: npm run test -- --watch=false
 
-      - name: Build (production)
-        run: npm run build
+      - name: Build Angular + paquete OTA
+        run: npm run build:vercel
 
   sonar:
     name: SonarCloud analysis
     needs: ci
     runs-on: ubuntu-latest
-    # El análisis se ejecuta en push a main y en PRs.
     steps:
       - name: Checkout (full history for blame)
         uses: actions/checkout@v4

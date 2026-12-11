@@ -1,0 +1,77 @@
+<section class="capture-page">
+  <header class="page-heading">
+    <p class="eyebrow">REGISTRO INTELIGENTE</p>
+    <h1>Captura de movimientos</h1>
+    <p class="subtitle">Pega un mensaje de tu banco. Revisaremos sus datos y tú decides si se convierte en un gasto.</p>
+  </header>
+
+  <section class="capture-card">
+    <label for="sms-message">Mensaje recibido</label>
+    <textarea
+      id="sms-message"
+      rows="5"
+      [ngModel]="mensaje()"
+      (ngModelChange)="mensaje.set($event)"
+      placeholder="Pega aquí el SMS de Davivienda, Nequi, Bancolombia..."
+    ></textarea>
+    <button type="button" class="primary-button" [disabled]="cargando() || mensaje().trim().length < 8" (click)="capturar()">
+      {{ cargando() ? 'Procesando…' : 'Analizar mensaje' }}
+    </button>
+    <p class="privacy-note">El mensaje se envía a tu cuenta privada de Supabase para identificar posibles datos de la operación. No se registra como gasto hasta que lo aceptes.</p>
+  </section>
+
+  @if (aviso()) { <p class="notice success" role="status">{{ aviso() }}</p> }
+  @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+
+  <section class="pending-section">
+    <div class="section-title">
+      <h2>Por revisar</h2>
+      <span class="count">{{ pendientes().length }}</span>
+    </div>
+
+    @if (cargando() && pendientes().length === 0) {
+      <p class="empty-state">Cargando capturas…</p>
+    } @else if (pendientes().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">📩</span>
+        <strong>No tienes movimientos pendientes</strong>
+        <span>Cuando captures un SMS aparecerá aquí para que lo revises.</span>
+      </div>
+    } @else {
+      @for (captura of pendientes(); track captura.id) {
+        <article class="pending-card">
+          <div class="card-top">
+            <div>
+              <strong>{{ captura.entidad }}</strong>
+              <span class="message-type">{{ captura.tipo_movimiento === 'egreso' ? 'Posible gasto' : captura.tipo_movimiento === 'ingreso' ? 'Posible ingreso' : 'Tipo por identificar' }}</span>
+            </div>
+            <strong class="amount">{{ formatearMonto(captura.monto) }}</strong>
+          </div>
+          <p class="description">{{ captura.descripcion }}</p>
+          <details>
+            <summary>Ver mensaje original</summary>
+            <p class="original-message">{{ captura.mensaje_original }}</p>
+          </details>
+          @if (captura.tipo_movimiento === 'egreso' && captura.monto) {
+            <div class="fields">
+              <label>Categoría
+                <input [ngModel]="categoria()" (ngModelChange)="categoria.set($event)" />
+              </label>
+              <label>Método de pago
+                <input [ngModel]="metodoPago()" (ngModelChange)="metodoPago.set($event)" />
+              </label>
+            </div>
+          } @else {
+            <p class="review-warning">No se identificó con suficiente seguridad un gasto debitado. Por ahora puedes descartarlo; no lo registraremos como gasto automáticamente.</p>
+          }
+          <div class="actions">
+            @if (captura.tipo_movimiento === 'egreso' && captura.monto) {
+              <button type="button" class="accept-button" [disabled]="procesandoId() === captura.id" (click)="aceptar(captura)">Aceptar y registrar</button>
+            }
+            <button type="button" class="discard-button" [disabled]="procesandoId() === captura.id" (click)="descartar(captura)">Descartar</button>
+          </div>
+        </article>
+      }
+    }
+  </section>
+</section>

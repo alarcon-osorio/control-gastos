@@ -9,7 +9,8 @@ import { Gasto } from '../../models/gasto';
 
 /** Mes actual en formato YYYY-MM. */
 function mesActual(): string {
-  return new Date().toISOString().slice(0, 7);
+  const ahora = new Date();
+  return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
 }
 
 @Component({

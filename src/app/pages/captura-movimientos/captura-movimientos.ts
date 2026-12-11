@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { CapturaSms, CapturaSmsService } from '../../services/captura-sms.service';
-import { GastosService } from '../../services/gastos.service';
 
 @Component({
   selector: 'app-captura-movimientos',
@@ -13,7 +12,6 @@ import { GastosService } from '../../services/gastos.service';
 export class CapturaMovimientos {
   private readonly auth = inject(AuthService);
   private readonly capturasService = inject(CapturaSmsService);
-  private readonly gastosService = inject(GastosService);
 
   readonly mensaje = signal('');
   readonly pendientes = signal<CapturaSms[]>([]);
@@ -69,15 +67,12 @@ export class CapturaMovimientos {
     this.procesandoId.set(captura.id);
     this.error.set('');
     try {
-      const gastoId = await this.gastosService.agregar({
-        usuarioId: usuario.id,
-        monto: captura.monto,
-        categoria: this.categoria(),
-        metodoPago: this.metodoPago(),
-        fecha: new Date().toLocaleDateString('en-CA'),
-        descripcion: captura.descripcion || captura.entidad,
-      });
-      await this.capturasService.actualizarEstado(captura.id, 'aceptado', gastoId);
+      await this.capturasService.aceptar(
+        captura.id,
+        this.categoria(),
+        this.metodoPago(),
+        this.hoyISO(),
+      );
       await this.cargarPendientes();
       this.aviso.set('Movimiento agregado a tus gastos.');
     } catch {
@@ -90,7 +85,7 @@ export class CapturaMovimientos {
   async descartar(captura: CapturaSms): Promise<void> {
     this.procesandoId.set(captura.id);
     try {
-      await this.capturasService.actualizarEstado(captura.id, 'descartado');
+      await this.capturasService.descartar(captura.id);
       await this.cargarPendientes();
       this.aviso.set('Mensaje descartado.');
     } catch {
@@ -98,6 +93,14 @@ export class CapturaMovimientos {
     } finally {
       this.procesandoId.set(null);
     }
+  }
+
+  private hoyISO(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   formatearMonto(monto: number | null): string {

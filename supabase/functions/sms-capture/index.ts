@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { parseMessage } from "./parser.ts";
 
 const allowedOrigins = (Deno.env.get("BANKING_ALLOWED_ORIGINS") ??
   "https://control-gastos-seven-beige.vercel.app,http://localhost:4200,http://localhost:8100,capacitor://localhost")
@@ -21,33 +22,6 @@ async function sha256(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value.trim().replace(/\s+/g, " ").toLowerCase());
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function parseMessage(message: string) {
-  const normalized = message.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const amountMatch = message.match(/(?:\$\s*|\bCOP\s*)(\d[\d.,]*)/i);
-  let amount: number | null = null;
-  if (amountMatch?.[1]) {
-    const digits = amountMatch[1].replace(/[.,\s]/g, "");
-    const parsed = Number(digits);
-    if (Number.isSafeInteger(parsed) && parsed > 0) amount = parsed;
-  }
-
-  const entity = /\b(nequi)\b/i.test(message) ? "Nequi"
-    : /\b(davivienda|daviplata)\b/i.test(message) ? "Davivienda"
-    : /\b(bancolombia|banco colombia)\b/i.test(message) ? "Bancolombia"
-    : /\b(bbva)\b/i.test(message) ? "BBVA"
-    : /\b(dale!?|dale\.)\b/i.test(message) ? "Dale!"
-    : "Desconocida";
-
-  const isIncome = /recibiste|te enviaron|abono|consignacion|transferencia recibida|ingreso a tu cuenta/.test(normalized);
-  const isExpense = /compra|pago|retiro|debito|se debitaron|transaccion aprobada|transaccion realizada/.test(normalized);
-  const type = isIncome && !isExpense ? "ingreso" : isExpense ? "egreso" : "desconocido";
-
-  const merchantMatch = message.match(/(?:en|comercio)\s+([A-ZÁÉÍÓÚÑ0-9 .&'-]{2,40})/i);
-  const description = merchantMatch?.[1]?.trim().replace(/[.,;:]+$/, "") ?? "Movimiento detectado por SMS";
-
-  return { amount, entity, type, description };
 }
 
 Deno.serve(async (request: Request) => {

@@ -5,8 +5,7 @@ import { GastosService } from './gastos.service';
 
 /**
  * Servicio de presupuesto mensual.
- * Persiste en Supabase (tabla `presupuestos`) con respaldo en localStorage,
- * de modo que funcione aunque la tabla aún no exista en la nube.
+ * Persiste en Supabase con respaldo local aislado por usuario y mes.
  */
 @Injectable({
   providedIn: 'root',
@@ -16,9 +15,7 @@ export class PresupuestoService {
   private readonly gastosService = inject(GastosService);
   private readonly supabase = inject(SUPABASE);
 
-  /** Presupuesto mensual en COP por usuario (persistido). */
   private readonly presupuestoSignal = signal<number>(0);
-
   readonly presupuesto = this.presupuestoSignal.asReadonly();
 
   /** Mes actual en formato YYYY-MM (hora local). */
@@ -27,10 +24,14 @@ export class PresupuestoService {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   })();
 
+  /** Invalida cargas anteriores al cambiar de usuario o guardar localmente. */
+  private solicitudCarga = 0;
+  private revisionLocal = 0;
+
   constructor() {
-    // Recarga el presupuesto cuando cambia el usuario autenticado.
     effect(() => {
       const usuario = this.auth.usuario();
+      this.solicitudCarga++;
       if (usuario) {
         void this.cargar(usuario.id);
       } else {
@@ -39,57 +40,46 @@ export class PresupuestoService {
     });
   }
 
-  /** Gasto acumulado del mes actual en COP. */
   readonly gastoDelMes = computed(() => {
     const usuario = this.auth.usuario();
-    if (!usuario) {
-      return 0;
-    }
+    if (!usuario) return 0;
     return this.gastosService
       .gastosPorUsuario(usuario.id)
       .filter((g) => g.fecha.slice(0, 7) === this.mesActual)
       .reduce((sum, g) => sum + Number(g.monto), 0);
   });
 
-  /** Porcentaje consumido del presupuesto (0-100+). */
   readonly porcentaje = computed(() => {
     const p = this.presupuestoSignal();
     return p > 0 ? Math.round((this.gastoDelMes() / p) * 100) : 0;
   });
 
-  /** Restante del presupuesto en COP (0 si ya se excedió). */
   readonly restante = computed(() =>
     Math.max(0, this.presupuestoSignal() - this.gastoDelMes()),
   );
 
-  /** Estado de alerta. */
   readonly estado = computed<'sin-presupuesto' | 'ok' | 'cerca' | 'excedido'>(() => {
-    if (this.presupuestoSignal() <= 0) {
-      return 'sin-presupuesto';
-    }
+    if (this.presupuestoSignal() <= 0) return 'sin-presupuesto';
     const pct = this.porcentaje();
-    if (pct >= 100) {
-      return 'excedido';
-    }
-    if (pct >= 80) {
-      return 'cerca';
-    }
+    if (pct >= 100) return 'excedido';
+    if (pct >= 80) return 'cerca';
     return 'ok';
   });
 
-  /** Define el presupuesto mensual (en COP). */
   setPresupuesto(monto: number): void {
     const valido = Number.isFinite(monto) && monto >= 0 ? monto : 0;
+    this.revisionLocal++;
     this.presupuestoSignal.set(valido);
-    this.persistirLocal(valido);
     const usuario = this.auth.usuario();
     if (usuario) {
-      void this.persistirRemoto(usuario.id, valido);
+      this.persistirLocal(valido, usuario.id);
+      void this.persistirRemoto(usuario.id, this.mesActual, valido);
     }
   }
 
-  /** Carga el presupuesto (Supabase con respaldo localStorage). */
   private async cargar(usuarioId: string): Promise<void> {
+    const solicitud = ++this.solicitudCarga;
+    const revision = this.revisionLocal;
     try {
       const { data, error } = await this.supabase
         .from('presupuestos')
@@ -97,6 +87,11 @@ export class PresupuestoService {
         .eq('usuario_id', usuarioId)
         .eq('mes', this.mesActual)
         .maybeSingle();
+
+      if (solicitud !== this.solicitudCarga ||
+          this.auth.usuario()?.id !== usuarioId ||
+          revision !== this.revisionLocal) return;
+
       if (!error && data) {
         const monto = Number((data as { monto: number }).monto);
         if (Number.isFinite(monto) && monto >= 0) {
@@ -106,56 +101,66 @@ export class PresupuestoService {
         }
       }
     } catch {
-      // Tabla inexistente o sin red: seguimos con localStorage.
+      // Tabla inexistente o sin red: seguimos con el respaldo local.
     }
+
+    if (solicitud !== this.solicitudCarga ||
+        this.auth.usuario()?.id !== usuarioId ||
+        revision !== this.revisionLocal) return;
     this.presupuestoSignal.set(this.leerDeStorage(usuarioId));
   }
 
-  private async persistirRemoto(usuarioId: string, monto: number): Promise<void> {
+  private async persistirRemoto(usuarioId: string, mes: string, monto: number): Promise<void> {
     try {
-      const { data } = await this.supabase
-        .from('presupuestos')
-        .select('id')
-        .eq('usuario_id', usuarioId)
-        .eq('mes', this.mesActual)
-        .maybeSingle();
-      if (data?.id) {
-        await this.supabase
-          .from('presupuestos')
-          .update({ monto, actualizado_en: new Date().toISOString() })
-          .eq('id', data.id);
-      } else {
-        await this.supabase.from('presupuestos').insert({
-          usuario_id: usuarioId,
-          mes: this.mesActual,
-          monto,
-          actualizado_en: new Date().toISOString(),
-        });
-      }
+      await this.supabase.from('presupuestos').upsert({
+        usuario_id: usuarioId,
+        mes,
+        monto,
+        actualizado_en: new Date().toISOString(),
+      }, { onConflict: 'usuario_id,mes' });
     } catch {
-      // Silencioso: localStorage ya guardó el valor.
+      // localStorage ya guardó el valor.
     }
   }
 
-  private claveStorage(usuarioId?: string): string | null {
-    const id = usuarioId ?? this.auth.usuario()?.id;
-    return id ? `gastos:presupuesto:${id}` : null;
+  private claveStorage(usuarioId: string, mes = this.mesActual): string {
+    return `gastos:presupuesto:${usuarioId}:${mes}`;
   }
 
-  private leerDeStorage(usuarioId?: string): number {
-    const clave = this.claveStorage(usuarioId);
-    if (!clave) {
+  private claveLegacy(usuarioId: string): string {
+    return `gastos:presupuesto:${usuarioId}`;
+  }
+
+  private leerDeStorage(usuarioId: string): number {
+    try {
+      const clave = this.claveStorage(usuarioId);
+      const data = localStorage.getItem(clave);
+      if (data !== null) {
+        const valor = Number(data);
+        return Number.isFinite(valor) && valor >= 0 ? valor : 0;
+      }
+
+      // Migración única del respaldo anterior (sin mes) al mes actual.
+      const legacy = localStorage.getItem(this.claveLegacy(usuarioId));
+      if (legacy === null) return 0;
+      const valorLegacy = Number(legacy);
+      if (!Number.isFinite(valorLegacy) || valorLegacy < 0) return 0;
+      localStorage.setItem(clave, String(valorLegacy));
+      localStorage.removeItem(this.claveLegacy(usuarioId));
+      return valorLegacy;
+    } catch {
+      // El almacenamiento puede estar bloqueado por el navegador.
       return 0;
     }
-    const data = localStorage.getItem(clave);
-    const valor = data ? Number(data) : 0;
-    return Number.isFinite(valor) && valor >= 0 ? valor : 0;
   }
 
-  private persistirLocal(monto: number, usuarioId?: string): void {
-    const clave = this.claveStorage(usuarioId);
-    if (clave) {
-      localStorage.setItem(clave, String(monto));
+  private persistirLocal(monto: number, usuarioId: string): void {
+    try {
+      localStorage.setItem(this.claveStorage(usuarioId), String(monto));
+      // Evita que el dato antiguo vuelva a migrarse en el siguiente inicio.
+      localStorage.removeItem(this.claveLegacy(usuarioId));
+    } catch {
+      // La persistencia remota sigue disponible si localStorage está bloqueado.
     }
   }
 }

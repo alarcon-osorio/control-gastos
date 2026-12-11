@@ -62,8 +62,7 @@ export class CapturaMovimientos {
 
   async aceptar(captura: CapturaSms): Promise<void> {
     if (!captura.monto || captura.tipo_movimiento !== 'egreso') return;
-    const usuario = this.auth.usuario();
-    if (!usuario) return;
+    if (!this.auth.usuario()) return;
     this.procesandoId.set(captura.id);
     this.error.set('');
     try {

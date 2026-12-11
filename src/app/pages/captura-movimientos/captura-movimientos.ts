@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { CapturaSms, CapturaSmsService } from '../../services/captura-sms.service';
+import { GastosService } from '../../services/gastos.service';
 
 @Component({
   selector: 'app-captura-movimientos',
@@ -12,6 +13,7 @@ import { CapturaSms, CapturaSmsService } from '../../services/captura-sms.servic
 export class CapturaMovimientos {
   private readonly auth = inject(AuthService);
   private readonly capturasService = inject(CapturaSmsService);
+  private readonly gastosService = inject(GastosService);
 
   readonly mensaje = signal('');
   readonly pendientes = signal<CapturaSms[]>([]);
@@ -62,7 +64,8 @@ export class CapturaMovimientos {
 
   async aceptar(captura: CapturaSms): Promise<void> {
     if (!captura.monto || captura.tipo_movimiento !== 'egreso') return;
-    if (!this.auth.usuario()) return;
+    const usuario = this.auth.usuario();
+    if (!usuario) return;
     this.procesandoId.set(captura.id);
     this.error.set('');
     try {
@@ -72,6 +75,7 @@ export class CapturaMovimientos {
         this.metodoPago(),
         this.hoyISO(),
       );
+      await this.gastosService.cargar(usuario.id).catch(() => undefined);
       await this.cargarPendientes();
       this.aviso.set('Movimiento agregado a tus gastos.');
     } catch {

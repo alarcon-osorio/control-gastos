@@ -53,7 +53,7 @@ export class CapturaSmsService {
   async descartar(id: string): Promise<void> {
     const { error } = await this.supabase
       .from('capturas_sms')
-      .update({ estado: 'descartado' })
+      .delete()
       .eq('id', id)
       .eq('estado', 'pendiente');
     if (error) throw error;

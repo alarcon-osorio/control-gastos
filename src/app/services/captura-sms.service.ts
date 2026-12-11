@@ -39,11 +39,23 @@ export class CapturaSmsService {
     return (data ?? []) as CapturaSms[];
   }
 
-  async actualizarEstado(id: string, estado: 'aceptado' | 'descartado', gastoId?: number): Promise<void> {
+  async aceptar(id: string, categoria: string, metodoPago: string, fecha: string): Promise<number> {
+    const { data, error } = await this.supabase.rpc('aceptar_captura_sms', {
+      p_captura_id: id,
+      p_categoria: categoria,
+      p_metodo_pago: metodoPago,
+      p_fecha: fecha,
+    });
+    if (error) throw error;
+    return Number(data);
+  }
+
+  async descartar(id: string): Promise<void> {
     const { error } = await this.supabase
       .from('capturas_sms')
-      .update({ estado, ...(gastoId ? { gasto_id: gastoId } : {}) })
-      .eq('id', id);
+      .update({ estado: 'descartado' })
+      .eq('id', id)
+      .eq('estado', 'pendiente');
     if (error) throw error;
   }
 }

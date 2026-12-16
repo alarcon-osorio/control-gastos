@@ -1,15 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { ParametrosService } from '../../services/parametros.service';
 import { MonedasService } from '../../services/monedas.service';
 import { TasasService } from '../../services/tasas.service';
-import { PortalesPagoService, PortalPago } from '../../services/portales-pago.service';
 import { Parametro, TipoParametro } from '../../models/parametro';
 
-type Seccion = 'presupuesto' | 'parametros' | 'moneda' | 'portales';
+type Seccion = 'presupuesto' | 'parametros' | 'moneda';
 
 @Component({
   selector: 'app-parametros',
@@ -19,8 +17,6 @@ type Seccion = 'presupuesto' | 'parametros' | 'moneda' | 'portales';
 })
 export class Parametros {
   private readonly parametrosService = inject(ParametrosService);
-  private readonly portalesService = inject(PortalesPagoService);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly auth = inject(AuthService);
   readonly monedas = inject(MonedasService);
   readonly tasas = inject(TasasService);
@@ -36,11 +32,6 @@ export class Parametros {
   readonly cargando = signal(true);
   readonly guardando = signal(false);
 
-  readonly portalNombre = signal('');
-  readonly portalUrl = signal('');
-  readonly portalSeleccionado = signal<PortalPago | null>(null);
-  readonly portales = this.portalesService.portales;
-  readonly cargandoPortales = signal(false);
 
   readonly lista = computed(() =>
     this.parametrosService.parametros().filter((p) => p.tipo === this.tipo()),
@@ -50,14 +41,12 @@ export class Parametros {
     void this.parametrosService.cargar(this.usuarioId)
       .catch(() => this.error.set('No fue posible cargar los parámetros.'))
       .finally(() => this.cargando.set(false));
-    void this.cargarPortales();
   }
 
   cambiarSeccion(seccion: Seccion): void {
     this.seccion.set(seccion);
     this.error.set('');
     this.mensaje.set('');
-    this.portalSeleccionado.set(null);
   }
 
   cambiarTipo(tipo: TipoParametro): void {
@@ -135,17 +124,6 @@ export class Parametros {
     this.mensaje.set(this.tasas.sonReales()
       ? 'Tasas de cambio actualizadas.'
       : 'No se obtuvo una tasa en línea; se mantienen los valores de referencia.');
-  }
-
-  async cargarPortales(): Promise<void> {
-    this.cargandoPortales.set(true);
-    try {
-      await this.portalesService.cargar(this.usuarioId);
-    } catch {
-      this.error.set('No fue posible consultar los portales de pago en Supabase.');
-    } finally {
-      this.cargandoPortales.set(false);
-    }
   }
 
   async agregarPortal(): Promise<void> {

@@ -7,7 +7,7 @@
 .page-head { margin-bottom: 1.1rem; }
 .page-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
 .subtitle { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
-.section-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; padding: .35rem; margin-bottom: 1rem; background: #0b1220; border-radius: 12px; }
+.section-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding: .35rem; margin-bottom: 1rem; background: #0b1220; border-radius: 12px; }
 .section-tab { min-width: 0; padding: .7rem .45rem; color: var(--muted); background: transparent; border: 0; border-radius: 9px; font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; }
 .section-tab.active { color: #fff; background: var(--primary); }
 .section-content > h2, .empty-section h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
@@ -66,3 +66,18 @@
   .rate-info { grid-template-columns: 1fr; }
   .payment-frame { min-height: 420px; }
 }
+
+.portal-form { display:flex; flex-direction:column; gap:.65rem; margin-bottom:1rem; }
+.portal-form h3 { margin:0 0 .2rem; font-size:1rem; }
+.portal-form label { color:var(--muted); font-size:.85rem; font-weight:600; }
+.portal-form-actions,.portal-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.portal-list { display:flex; flex-direction:column; gap:.55rem; list-style:none; margin:0; padding:0; }
+.portal-item { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.75rem .85rem; background:#0b1220; border:1px solid var(--border); border-radius:11px; }
+.portal-name { min-width:0; overflow-wrap:anywhere; }
+.mini-btn.primary { color:#fff; background:var(--primary); border-color:var(--primary); }
+.mini-btn.danger:hover { color:var(--error); border-color:var(--danger); }
+.embedded-panel { margin-top:1rem; }
+.embedded-heading { display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
+.embedded-heading h3 { margin:0; font-size:1rem; }
+.payment-frame { display:block; width:100%; height:min(72vh,760px); min-height:460px; margin-top:.6rem; background:#fff; border:1px solid var(--border); border-radius:10px; }
+@media (max-width:620px) { .portal-item { align-items:stretch; flex-direction:column; } .portal-actions { justify-content:flex-end; } .portal-form-actions > * { flex:1; } .payment-frame { min-height:400px; } }

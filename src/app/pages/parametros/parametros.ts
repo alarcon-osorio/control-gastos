@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
@@ -6,8 +7,9 @@ import { ParametrosService } from '../../services/parametros.service';
 import { MonedasService } from '../../services/monedas.service';
 import { TasasService } from '../../services/tasas.service';
 import { Parametro, TipoParametro } from '../../models/parametro';
+import { PortalesPagoService, PortalPago } from '../../services/portales-pago.service';
 
-type Seccion = 'presupuesto' | 'parametros' | 'moneda';
+type Seccion = 'presupuesto' | 'parametros' | 'moneda' | 'portales';
 
 @Component({
   selector: 'app-parametros',
@@ -20,6 +22,8 @@ export class Parametros {
   private readonly auth = inject(AuthService);
   readonly monedas = inject(MonedasService);
   readonly tasas = inject(TasasService);
+  private readonly portalesService = inject(PortalesPagoService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   private readonly usuarioId = this.auth.usuario()!.id;
   readonly seccion = signal<Seccion>('presupuesto');
@@ -31,6 +35,13 @@ export class Parametros {
   readonly error = signal('');
   readonly cargando = signal(true);
   readonly guardando = signal(false);
+  readonly portalNombre = signal('');
+  readonly portalUrl = signal('');
+  readonly portalEditandoId = signal<string | null>(null);
+  readonly portalSeleccionado = signal<PortalPago | null>(null);
+  readonly portales = this.portalesService.portales;
+  readonly cargandoPortales = signal(false);
+  readonly guardandoPortal = signal(false);
 
 
   readonly lista = computed(() =>
@@ -41,6 +52,7 @@ export class Parametros {
     void this.parametrosService.cargar(this.usuarioId)
       .catch(() => this.error.set('No fue posible cargar los parámetros.'))
       .finally(() => this.cargando.set(false));
+    void this.cargarPortales();
   }
 
   cambiarSeccion(seccion: Seccion): void {
@@ -117,6 +129,52 @@ export class Parametros {
   cancelarEdicion(): void {
     this.editandoId.set(null);
     this.editandoValor.set('');
+  }
+
+  async cargarPortales(): Promise<void> {
+    this.cargandoPortales.set(true);
+    try { await this.portalesService.cargar(this.usuarioId); }
+    catch { this.error.set('No fue posible cargar los portales de pago.'); }
+    finally { this.cargandoPortales.set(false); }
+  }
+
+  async guardarPortal(): Promise<void> {
+    this.error.set(''); this.mensaje.set(''); this.guardandoPortal.set(true);
+    try {
+      const id = this.portalEditandoId();
+      const resultado = id
+        ? await this.portalesService.actualizar(this.usuarioId, id, this.portalNombre(), this.portalUrl())
+        : await this.portalesService.agregar(this.usuarioId, this.portalNombre(), this.portalUrl());
+      if (!resultado.ok) { this.error.set(resultado.mensaje); return; }
+      this.mensaje.set(resultado.mensaje);
+      this.cancelarEdicionPortal();
+    } catch { this.error.set('No fue posible guardar el portal.'); }
+    finally { this.guardandoPortal.set(false); }
+  }
+
+  editarPortal(portal: PortalPago): void {
+    this.portalEditandoId.set(portal.id); this.portalNombre.set(portal.nombre);
+    this.portalUrl.set(portal.url); this.portalSeleccionado.set(null);
+  }
+
+  cancelarEdicionPortal(): void {
+    this.portalEditandoId.set(null); this.portalNombre.set(''); this.portalUrl.set('');
+  }
+
+  seleccionarPortal(portal: PortalPago): void { this.portalSeleccionado.set(portal); }
+
+  urlSegura(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  async eliminarPortal(portal: PortalPago): Promise<void> {
+    this.error.set('');
+    try {
+      await this.portalesService.eliminar(portal.id);
+      if (this.portalSeleccionado()?.id === portal.id) this.portalSeleccionado.set(null);
+      if (this.portalEditandoId() === portal.id) this.cancelarEdicionPortal();
+      this.mensaje.set('Portal eliminado.');
+    } catch { this.error.set('No fue posible eliminar el portal.'); }
   }
 
   async actualizarTasas(): Promise<void> {

@@ -3,7 +3,7 @@
     <header class="page-head form-page-head">
       <div>
         <button type="button" class="back-btn" (click)="cerrarFormulario()">← Volver a obligaciones</button>
-        <h1>Nueva obligación</h1>
+        <h1>{{ editandoId() !== null ? 'Editar obligación' : 'Nueva obligación' }}</h1>
         <p class="subtitle">Registra una obligación para organizar tus pagos.</p>
       </div>
     </header>
@@ -37,7 +37,7 @@
           </div>
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="submit" class="btn btn-primary">{{ editandoId() !== null ? "Guardar cambios" : "Guardar" }}</button>
           <button type="button" class="btn btn-ghost" (click)="cerrarFormulario()">Cancelar</button>
         </div>
       </form>
@@ -81,7 +81,7 @@
             @for (ob of grupoOrdenado(obligacionesService.porGrupo().dia10); track ob.id) {
               <li class="oblig-item" [class.paid]="pagadas()(ob.id)">
                 <label class="oblig-check"><input type="checkbox" [checked]="pagadas()(ob.id)" (change)="alternar(ob)" /><span class="oblig-name">{{ ob.nombre }}</span></label>
-                <div class="oblig-right"><span class="oblig-monto">{{ formatear(ob.monto) }}</span><button type="button" class="mini-btn danger" (click)="eliminar(ob)">✕</button></div>
+                <div class="oblig-right"><span class="oblig-monto">{{ formatear(ob.monto) }}</span><button type="button" class="mini-btn edit-btn" aria-label="Editar obligación" title="Editar obligación" (click)="editar(ob)">✎</button></div>
               </li>
             }
           </ul>
@@ -96,7 +96,7 @@
             @for (ob of grupoOrdenado(obligacionesService.porGrupo().dia25); track ob.id) {
               <li class="oblig-item" [class.paid]="pagadas()(ob.id)">
                 <label class="oblig-check"><input type="checkbox" [checked]="pagadas()(ob.id)" (change)="alternar(ob)" /><span class="oblig-name">{{ ob.nombre }}</span></label>
-                <div class="oblig-right"><span class="oblig-monto">{{ formatear(ob.monto) }}</span><button type="button" class="mini-btn danger" (click)="eliminar(ob)">✕</button></div>
+                <div class="oblig-right"><span class="oblig-monto">{{ formatear(ob.monto) }}</span><button type="button" class="mini-btn edit-btn" aria-label="Editar obligación" title="Editar obligación" (click)="editar(ob)">✎</button></div>
               </li>
             }
           </ul>
@@ -111,7 +111,7 @@
             @for (ob of grupoOrdenado(obligacionesService.porGrupo().hormigas); track ob.id) {
               <li class="oblig-item" [class.paid]="pagadas()(ob.id)">
                 <label class="oblig-check"><input type="checkbox" [checked]="pagadas()(ob.id)" (change)="alternar(ob)" /><span class="oblig-name">{{ ob.nombre }}</span></label>
-                <div class="oblig-right"><span class="oblig-monto">{{ formatear(ob.monto) }}</span><button type="button" class="mini-btn danger" (click)="eliminar(ob)">✕</button></div>
+                <div class="oblig-right"><span class="oblig-monto">{{ formatear(ob.monto) }}</span><button type="button" class="mini-btn edit-btn" aria-label="Editar obligación" title="Editar obligación" (click)="editar(ob)">✎</button></div>
               </li>
             }
           </ul>

@@ -354,3 +354,32 @@ input[type='month']::-webkit-calendar-picker-indicator {
     margin-left: auto;
   }
 }
+
+/* Selector mensual con el mismo patrón visual de Mis obligaciones */
+.month-nav { display:flex; align-items:center; justify-content:center; gap:1rem; margin-bottom:1rem; padding:.5rem; background:#0b1220; border:1px solid var(--border); border-radius:12px; }
+.month-btn { width:36px; height:36px; font-size:1.3rem; line-height:1; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:9px; cursor:pointer; }
+.month-btn:hover { background:var(--border); }
+.month-label { font-weight:700; text-transform:capitalize; font-size:1.05rem; }
+.alert { margin:0 0 .8rem; padding:.65rem .8rem; border-radius:9px; font-size:.85rem; }
+.alert-error { color:#f87171; background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.3); }
+.alert-ok { color:#34d399; background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.3); }
+.portales-section { margin:1.25rem 0; }
+.portales-heading h2 { margin:0; font-size:1.15rem; }
+.portales-heading .subtitle { margin-bottom:.8rem; }
+.portal-form { display:flex; flex-direction:column; gap:.55rem; margin-bottom:.8rem; }
+.portal-form h3 { margin:0 0 .25rem; font-size:1rem; }
+.portal-form label { color:var(--muted); font-size:.82rem; font-weight:600; }
+.portal-field { box-sizing:border-box; width:100%; padding:.7rem .85rem; color:var(--text); background:#0b1220; border:1px solid var(--border); border-radius:10px; font:inherit; }
+.portal-form-actions,.portal-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.portal-list { display:flex; flex-direction:column; gap:.55rem; list-style:none; margin:0; padding:0; }
+.portal-item { display:flex; align-items:center; justify-content:space-between; gap:.8rem; }
+.portal-name { min-width:0; overflow-wrap:anywhere; }
+.mini-btn { display:inline-flex; align-items:center; justify-content:center; padding:.4rem .7rem; color:var(--muted); background:transparent; border:1px solid var(--border); border-radius:8px; font-size:.82rem; font-weight:600; text-decoration:none; cursor:pointer; }
+.mini-btn.primary { color:#fff; background:var(--primary); border-color:var(--primary); }
+.mini-btn.danger:hover { color:#f87171; border-color:#ef4444; }
+.embedded-panel { margin-top:.8rem; padding:1rem; background:var(--card); border:1px solid var(--border); border-radius:14px; }
+.embedded-heading { display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
+.embedded-heading h3 { margin:0; font-size:1rem; }
+.inline-warning { color:#fbbf24; font-size:.83rem; line-height:1.4; }
+.payment-frame { display:block; width:100%; height:min(72vh,760px); min-height:440px; background:#fff; border:1px solid var(--border); border-radius:10px; }
+@media (max-width:560px) { .portal-item { align-items:stretch; flex-direction:column; } .portal-actions { justify-content:flex-end; } .portal-form-actions > * { flex:1; } .payment-frame { min-height:400px; } }

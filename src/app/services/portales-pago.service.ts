@@ -61,6 +61,26 @@ export class PortalesPagoService {
     return { ok: true, mensaje: 'Portal agregado correctamente.' };
   }
 
+  async actualizar(usuarioId: string, id: string, nombre: string, url: string): Promise<{ ok: boolean; mensaje: string }> {
+    const nombreLimpio = nombre.trim();
+    if (!nombreLimpio) return { ok: false, mensaje: 'Ingresa el nombre del portal.' };
+    if (nombreLimpio.length > 80) return { ok: false, mensaje: 'El nombre no puede superar 80 caracteres.' };
+    let parsed: URL;
+    try { parsed = new URL(url.trim()); }
+    catch { return { ok: false, mensaje: 'Ingresa una URL válida.' }; }
+    if (parsed.protocol !== 'https:') return { ok: false, mensaje: 'Por seguridad, los portales deben utilizar HTTPS.' };
+    if (this.portalesSignal().some((p) => p.id !== id && p.url.toLowerCase() === parsed.href.toLowerCase())) {
+      return { ok: false, mensaje: 'Ese portal ya está registrado.' };
+    }
+    const { data, error } = await this.supabase.from('portales_pago')
+      .update({ nombre: nombreLimpio, url: parsed.href }).eq('id', id).eq('usuario_id', usuarioId)
+      .select('id, usuario_id, nombre, url, creado_en').single();
+    if (error) throw error;
+    const actualizado = this.mapear(data as PortalPagoRow);
+    this.portalesSignal.update((items) => items.map((item) => item.id === id ? actualizado : item));
+    return { ok: true, mensaje: 'Portal actualizado correctamente.' };
+  }
+
   async eliminar(id: string): Promise<void> {
     const { error } = await this.supabase.from('portales_pago').delete().eq('id', id);
     if (error) throw error;

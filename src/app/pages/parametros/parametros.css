@@ -88,3 +88,15 @@
 .portal-add { margin:0 0 1rem; }
 .mini-btn.danger { color:#fff; background:#dc2626; border-color:#dc2626; }
 .mini-btn.danger:hover { color:#fff; background:#b91c1c; border-color:#b91c1c; }
+
+/* Presupuesto mensual dentro de Parametrizaciones */
+.budget-form { display:flex; flex-direction:column; gap:.65rem; margin-bottom:1rem; }
+.budget-form label { color:var(--muted); font-size:.88rem; font-weight:600; }
+.budget-form .field { min-width:0; }
+.budget-actions { display:flex; justify-content:flex-start; margin-top:.25rem; }
+.budget-history h3 { margin:0 0 .8rem; font-size:1rem; }
+.budget-list { display:flex; flex-direction:column; gap:.45rem; margin:0; padding:0; list-style:none; }
+.budget-row { display:flex; width:100%; align-items:center; justify-content:space-between; gap:.8rem; padding:.8rem .9rem; color:var(--text); background:#0b1220; border:1px solid var(--border); border-radius:10px; font:inherit; text-align:left; cursor:pointer; }
+.budget-row strong { white-space:nowrap; font-size:.92rem; }
+.budget-row.selected { border-color:var(--primary); background:rgba(99,102,241,.12); }
+@media (max-width:620px) { .budget-actions .btn { width:100%; } .budget-row { align-items:flex-start; flex-direction:column; gap:.3rem; } }

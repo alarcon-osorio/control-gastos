@@ -3,17 +3,6 @@ import { Capacitor } from '@capacitor/core';
 import { vi } from 'vitest';
 import { OtaUpdateService } from './ota-update.service';
 
-vi.mock('@capacitor/core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@capacitor/core')>();
-  return {
-    ...actual,
-    Capacitor: {
-      ...actual.Capacitor,
-      isNativePlatform: vi.fn(() => true),
-    },
-  };
-});
-
 vi.mock('@capgo/capacitor-updater', () => ({
   CapacitorUpdater: {
     current: vi.fn(),
@@ -33,7 +22,11 @@ describe('OtaUpdateService', () => {
     });
     service = TestBed.inject(OtaUpdateService);
     vi.clearAllMocks();
-    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('should be created', () => {
@@ -80,7 +73,8 @@ describe('OtaUpdateService', () => {
   });
 
   it('no consulta el manifiesto fuera de la app nativa', async () => {
-    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
+    vi.restoreAllMocks();
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
     globalThis.fetch = vi.fn() as unknown as typeof fetch;
 
     await service.checkForUpdate();

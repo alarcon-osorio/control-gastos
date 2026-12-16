@@ -81,3 +81,10 @@
 .embedded-heading h3 { margin:0; font-size:1rem; }
 .payment-frame { display:block; width:100%; height:min(72vh,760px); min-height:460px; margin-top:.6rem; background:#fff; border:1px solid var(--border); border-radius:10px; }
 @media (max-width:620px) { .portal-item { align-items:stretch; flex-direction:column; } .portal-actions { justify-content:flex-end; } .portal-form-actions > * { flex:1; } .payment-frame { min-height:400px; } }
+
+
+.form-back { display:inline-flex; align-items:center; margin:0 0 .9rem; color:var(--muted); font-size:.9rem; font-weight:600; text-decoration:none; }
+.form-back:hover { color:var(--text); }
+.portal-add { margin:0 0 1rem; }
+.mini-btn.danger { color:#fff; background:#dc2626; border-color:#dc2626; }
+.mini-btn.danger:hover { color:#fff; background:#b91c1c; border-color:#b91c1c; }

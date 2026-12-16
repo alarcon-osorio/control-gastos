@@ -99,40 +99,48 @@
     <section class="section-content">
       <h2>Portales de pago</h2>
       <p class="subtitle">Guarda tus sitios habituales para acceder a ellos desde tu espacio de configuración.</p>
-      <form class="card portal-form" (ngSubmit)="guardarPortal()">
-        <h3>{{ portalEditandoId() ? 'Editar portal' : 'Agregar portal' }}</h3>
-        <label for="portal-name">Nombre</label>
-        <input id="portal-name" class="field" type="text" [ngModel]="portalNombre()" (ngModelChange)="portalNombre.set($event)" name="portalNombre" required maxlength="80" placeholder="Ej. Mi banco" />
-        <label for="portal-url">Dirección web</label>
-        <input id="portal-url" class="field" type="url" [ngModel]="portalUrl()" (ngModelChange)="portalUrl.set($event)" name="portalUrl" required placeholder="https://..." />
-        <div class="portal-form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="guardandoPortal()">{{ guardandoPortal() ? 'Guardando…' : portalEditandoId() ? 'Guardar cambios' : '+ Agregar portal' }}</button>
-          @if (portalEditandoId()) { <button type="button" class="mini-btn" (click)="cancelarEdicionPortal()">Cancelar</button> }
-        </div>
-      </form>
-      @if (cargandoPortales()) { <section class="card"><p class="empty">Cargando portales…</p></section> }
-      @else if (portales().length === 0) { <section class="card"><p class="empty">Todavía no tienes portales configurados.</p></section> }
-      @else {
-        <ul class="portal-list">
-          @for (portal of portales(); track portal.id) {
-            <li class="portal-item">
-              <strong class="portal-name">{{ portal.nombre }}</strong>
-              <div class="portal-actions">
-                <button type="button" class="mini-btn primary" (click)="seleccionarPortal(portal)">Abrir aquí</button>
-                <button type="button" class="mini-btn" (click)="editarPortal(portal)">Editar</button>
-                <a class="mini-btn" [href]="portal.url" target="_blank" rel="noopener noreferrer">Abrir externo ↗</a>
-                <button type="button" class="mini-btn danger" (click)="eliminarPortal(portal)">Eliminar</button>
-              </div>
-            </li>
-          }
-        </ul>
-      }
-      @if (portalSeleccionado(); as portal) {
-        <section class="card embedded-panel">
-          <div class="embedded-heading"><h3>{{ portal.nombre }}</h3><button type="button" class="mini-btn" (click)="portalSeleccionado.set(null)">Cerrar</button></div>
-          <p class="inline-warning">Si el sitio impide mostrarse dentro de otra página, utiliza «Abrir externo». Esa restricción la define el propio portal.</p>
-          <iframe class="payment-frame" [src]="urlSegura(portal.url)" [title]="'Portal de pago: ' + portal.nombre" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" referrerpolicy="no-referrer"></iframe>
+      @if (portalFormAbierto()) {
+        <section class="section-content">
+          <a href="#" class="form-back" (click)="$event.preventDefault(); cancelarEdicionPortal()">← Volver a portales</a>
+          <h2>{{ portalEditandoId() ? 'Editar portal' : 'Agregar portal' }}</h2>
+          <p class="subtitle">Completa los datos del sitio de pago.</p>
+          <form class="card portal-form" (ngSubmit)="guardarPortal()">
+            <label for="portal-name">Nombre</label>
+            <input id="portal-name" class="field" type="text" [ngModel]="portalNombre()" (ngModelChange)="portalNombre.set($event)" name="portalNombre" required maxlength="80" placeholder="Ej. Mi banco" />
+            <label for="portal-url">Dirección web</label>
+            <input id="portal-url" class="field" type="url" [ngModel]="portalUrl()" (ngModelChange)="portalUrl.set($event)" name="portalUrl" required placeholder="https://..." />
+            <div class="portal-form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="guardandoPortal()">{{ guardandoPortal() ? 'Guardando…' : portalEditandoId() ? 'Guardar cambios' : '+ Agregar portal' }}</button>
+              <button type="button" class="mini-btn" (click)="cancelarEdicionPortal()">Volver</button>
+            </div>
+          </form>
         </section>
+      } @else {
+        <button type="button" class="btn btn-primary portal-add" (click)="abrirNuevoPortal()">+ Agregar portal</button>
+        @if (cargandoPortales()) { <section class="card"><p class="empty">Cargando portales…</p></section> }
+        @else if (portales().length === 0) { <section class="card"><p class="empty">Todavía no tienes portales configurados.</p></section> }
+        @else {
+          <ul class="portal-list">
+            @for (portal of portales(); track portal.id) {
+              <li class="portal-item">
+                <strong class="portal-name">{{ portal.nombre }}</strong>
+                <div class="portal-actions">
+                  <button type="button" class="mini-btn primary" (click)="seleccionarPortal(portal)">Abrir aquí</button>
+                  <a class="mini-btn" [href]="portal.url" target="_blank" rel="noopener noreferrer">Abrir externo ↗</a>
+                  <button type="button" class="mini-btn" (click)="editarPortal(portal)">Editar</button>
+                  <button type="button" class="mini-btn danger" (click)="eliminarPortal(portal)">Eliminar</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+        @if (portalSeleccionado(); as portal) {
+          <section class="card embedded-panel">
+            <div class="embedded-heading"><h3>{{ portal.nombre }}</h3><button type="button" class="mini-btn" (click)="portalSeleccionado.set(null)">Cerrar</button></div>
+            <p class="inline-warning">Si el sitio impide mostrarse dentro de otra página, utiliza «Abrir externo». Esa restricción la define el propio portal.</p>
+            <iframe class="payment-frame" [src]="urlSegura(portal.url)" [title]="'Portal de pago: ' + portal.nombre" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" referrerpolicy="no-referrer"></iframe>
+          </section>
+        }
       }
     </section>
   }

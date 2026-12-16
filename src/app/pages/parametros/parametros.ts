@@ -35,6 +35,7 @@ export class Parametros {
   readonly error = signal('');
   readonly cargando = signal(true);
   readonly guardando = signal(false);
+  readonly portalFormAbierto = signal(false);
   readonly portalNombre = signal('');
   readonly portalUrl = signal('');
   readonly portalEditandoId = signal<string | null>(null);
@@ -138,6 +139,15 @@ export class Parametros {
     finally { this.cargandoPortales.set(false); }
   }
 
+  abrirNuevoPortal(): void {
+    this.portalEditandoId.set(null);
+    this.portalNombre.set('');
+    this.portalUrl.set('');
+    this.portalFormAbierto.set(true);
+    this.error.set('');
+    this.mensaje.set('');
+  }
+
   async guardarPortal(): Promise<void> {
     this.error.set(''); this.mensaje.set(''); this.guardandoPortal.set(true);
     try {
@@ -153,12 +163,21 @@ export class Parametros {
   }
 
   editarPortal(portal: PortalPago): void {
-    this.portalEditandoId.set(portal.id); this.portalNombre.set(portal.nombre);
-    this.portalUrl.set(portal.url); this.portalSeleccionado.set(null);
+    this.portalEditandoId.set(portal.id);
+    this.portalNombre.set(portal.nombre);
+    this.portalUrl.set(portal.url);
+    this.portalSeleccionado.set(null);
+    this.portalFormAbierto.set(true);
+    this.error.set('');
+    this.mensaje.set('');
   }
 
   cancelarEdicionPortal(): void {
-    this.portalEditandoId.set(null); this.portalNombre.set(''); this.portalUrl.set('');
+    this.portalEditandoId.set(null);
+    this.portalNombre.set('');
+    this.portalUrl.set('');
+    this.portalFormAbierto.set(false);
+    this.error.set('');
   }
 
   seleccionarPortal(portal: PortalPago): void { this.portalSeleccionado.set(portal); }

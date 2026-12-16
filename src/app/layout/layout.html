@@ -7,20 +7,6 @@
       </a>
 
       <div class="user-area">
-        <select
-          class="currency-select"
-          title="Cambiar moneda"
-          aria-label="Seleccionar moneda"
-          [ngModel]="monedas.moneda().codigo"
-          (ngModelChange)="monedas.setMoneda($event)"
-          [ngModelOptions]="{ standalone: true }"
-        >
-          @for (moneda of monedas.disponibles; track moneda.codigo) {
-            <option [value]="moneda.codigo">
-              {{ moneda.simbolo }} {{ moneda.codigo }}
-            </option>
-          }
-        </select>
         <span class="user-name">{{ auth.usuario()?.nombre }}</span>
         <button type="button" class="btn-logout" (click)="cerrarSesion()">
           Salir

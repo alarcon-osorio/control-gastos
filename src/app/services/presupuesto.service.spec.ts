@@ -11,14 +11,14 @@ function fechaMesActual(dia: number): string {
 
 function crearSupabasePresupuestoMock() {
   const query = {
-    select: jasmine.createSpy('select').and.returnValue(undefined),
-    eq: jasmine.createSpy('eq'),
-    maybeSingle: jasmine.createSpy('maybeSingle').and.resolveTo({ data: null, error: null }),
-    upsert: jasmine.createSpy('upsert').and.resolveTo({ data: null, error: null }),
+    select: vi.fn().mockReturnValue(undefined),
+    eq: vi.fn(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+    upsert: vi.fn().mockResolvedValue({ data: null, error: null }),
   };
-  query.select.and.returnValue(query);
-  query.eq.and.returnValue(query);
-  return { from: jasmine.createSpy('from').and.returnValue(query), query };
+  query.select.mockReturnValue(query);
+  query.eq.mockReturnValue(query);
+  return { from: vi.fn().mockReturnValue(query), query };
 }
 
 describe('PresupuestoService', () => {
@@ -76,7 +76,7 @@ describe('PresupuestoService', () => {
     expect(localStorage.getItem(claveActual('u-1'))).toBe('500000');
     expect(localStorage.getItem('gastos:presupuesto:u-1')).toBeNull();
     expect(supabaseMock.query.upsert).toHaveBeenCalledWith(
-      jasmine.objectContaining({ usuario_id: 'u-1', monto: 500000 }),
+      expect.objectContaining({ usuario_id: 'u-1', monto: 500000 }),
       { onConflict: 'usuario_id,mes' },
     );
   });
@@ -123,7 +123,24 @@ describe('PresupuestoService', () => {
   });
 
   it('debería migrar el respaldo anterior al mes actual una sola vez', async () => {
+    // Crear el servicio después de preparar el respaldo legado, para que
+    // la carga inicial lea el dato que existía antes de iniciar la aplicación.
+    TestBed.resetTestingModule();
     localStorage.setItem('gastos:presupuesto:u-1', '420000');
+    TestBed.configureTestingModule({
+      providers: [
+        PresupuestoService,
+        { provide: SUPABASE, useValue: supabaseMock },
+        { provide: AuthService, useValue: authMock },
+        { provide: GastosService, useValue: gastosMock },
+      ],
+    });
+    service = TestBed.inject(PresupuestoService);
+
+    // Ejecuta el effect raíz de Angular: la carga inicial no se dispara
+    // hasta que el entorno de pruebas vacía la cola de efectos.
+    TestBed.flushEffects();
+
     // La carga remota simulada responde sin fila y usa el respaldo local.
     await Promise.resolve();
     await Promise.resolve();

@@ -1,47 +1,63 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { ParametrosService } from '../../services/parametros.service';
+import { MonedasService } from '../../services/monedas.service';
+import { TasasService } from '../../services/tasas.service';
+import { PortalesPagoService, PortalPago } from '../../services/portales-pago.service';
 import { Parametro, TipoParametro } from '../../models/parametro';
+
+type Seccion = 'presupuesto' | 'parametros' | 'moneda' | 'portales';
 
 @Component({
   selector: 'app-parametros',
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe, DecimalPipe],
   templateUrl: './parametros.html',
   styleUrl: './parametros.css',
 })
 export class Parametros {
   private readonly parametrosService = inject(ParametrosService);
+  private readonly portalesService = inject(PortalesPagoService);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly auth = inject(AuthService);
+  readonly monedas = inject(MonedasService);
+  readonly tasas = inject(TasasService);
 
   private readonly usuarioId = this.auth.usuario()!.id;
-
-  /** Tipo de parámetro visible. */
+  readonly seccion = signal<Seccion>('presupuesto');
   readonly tipo = signal<TipoParametro>('categoria');
-
-  /** Campo para nuevo valor. */
   readonly nuevo = signal('');
-  /** id del parámetro en edición. */
   readonly editandoId = signal<number | null>(null);
-  /** Valor mientras se edita. */
   readonly editandoValor = signal('');
-
   readonly mensaje = signal('');
   readonly error = signal('');
   readonly cargando = signal(true);
   readonly guardando = signal(false);
 
-  /** Lista reactiva filtrada por el tipo activo. */
+  readonly portalNombre = signal('');
+  readonly portalUrl = signal('');
+  readonly portalSeleccionado = signal<PortalPago | null>(null);
+  readonly portales = this.portalesService.portales;
+  readonly cargandoPortales = signal(false);
+
   readonly lista = computed(() =>
-    this.parametrosService
-      .parametros()
-      .filter((p) => p.tipo === this.tipo()),
+    this.parametrosService.parametros().filter((p) => p.tipo === this.tipo()),
   );
 
   constructor() {
-    void this.parametrosService
-      .cargar(this.usuarioId)
+    void this.parametrosService.cargar(this.usuarioId)
+      .catch(() => this.error.set('No fue posible cargar los parámetros.'))
       .finally(() => this.cargando.set(false));
+    void this.cargarPortales();
+  }
+
+  cambiarSeccion(seccion: Seccion): void {
+    this.seccion.set(seccion);
+    this.error.set('');
+    this.mensaje.set('');
+    this.portalSeleccionado.set(null);
   }
 
   cambiarTipo(tipo: TipoParametro): void {
@@ -67,6 +83,8 @@ export class Parametros {
       }
       this.nuevo.set('');
       this.mensaje.set(res.mensaje);
+    } catch {
+      this.error.set('No fue posible guardar el parámetro.');
     } finally {
       this.guardando.set(false);
     }
@@ -81,33 +99,92 @@ export class Parametros {
 
   async guardarEdicion(): Promise<void> {
     const id = this.editandoId();
-    if (id === null) {
-      return;
-    }
+    if (id === null) return;
     this.guardando.set(true);
     try {
-      const res = await this.parametrosService.actualizar(
-        id,
-        this.editandoValor(),
-      );
+      const res = await this.parametrosService.actualizar(id, this.editandoValor());
       if (!res.ok) {
         this.error.set(res.mensaje);
         return;
       }
       this.mensaje.set(res.mensaje);
       this.cancelarEdicion();
+    } catch {
+      this.error.set('No fue posible actualizar el parámetro.');
     } finally {
       this.guardando.set(false);
     }
   }
 
   async eliminar(param: Parametro): Promise<void> {
-    await this.parametrosService.eliminar(param.id);
-    this.mensaje.set('Eliminado correctamente.');
+    try {
+      await this.parametrosService.eliminar(param.id);
+      this.mensaje.set('Eliminado correctamente.');
+    } catch {
+      this.error.set('No fue posible eliminar el parámetro.');
+    }
   }
 
   cancelarEdicion(): void {
     this.editandoId.set(null);
     this.editandoValor.set('');
+  }
+
+  async actualizarTasas(): Promise<void> {
+    await this.tasas.actualizar();
+    this.mensaje.set(this.tasas.sonReales()
+      ? 'Tasas de cambio actualizadas.'
+      : 'No se obtuvo una tasa en línea; se mantienen los valores de referencia.');
+  }
+
+  async cargarPortales(): Promise<void> {
+    this.cargandoPortales.set(true);
+    try {
+      await this.portalesService.cargar(this.usuarioId);
+    } catch {
+      this.error.set('No fue posible consultar los portales de pago en Supabase.');
+    } finally {
+      this.cargandoPortales.set(false);
+    }
+  }
+
+  async agregarPortal(): Promise<void> {
+    this.error.set('');
+    this.mensaje.set('');
+    this.guardando.set(true);
+    try {
+      const resultado = await this.portalesService.agregar(
+        this.usuarioId, this.portalNombre(), this.portalUrl(),
+      );
+      if (!resultado.ok) {
+        this.error.set(resultado.mensaje);
+        return;
+      }
+      this.portalNombre.set('');
+      this.portalUrl.set('');
+      this.mensaje.set('Portal agregado correctamente.');
+    } catch {
+      this.error.set('No fue posible guardar el portal. Verifica que la migración de Supabase esté aplicada.');
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+
+  seleccionarPortal(portal: PortalPago): void {
+    this.portalSeleccionado.set(portal);
+  }
+
+  urlSegura(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  async eliminarPortal(portal: PortalPago): Promise<void> {
+    try {
+      await this.portalesService.eliminar(portal.id);
+      if (this.portalSeleccionado()?.id === portal.id) this.portalSeleccionado.set(null);
+      this.mensaje.set('Portal eliminado.');
+    } catch {
+      this.error.set('No fue posible eliminar el portal.');
+    }
   }
 }

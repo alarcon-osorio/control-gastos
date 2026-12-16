@@ -1,109 +1,141 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <h1>Administración de parámetros</h1>
-      <p class="subtitle">Gestiona las categorías y métodos de pago</p>
+      <h1>Parametrizaciones</h1>
+      <p class="subtitle">Configura tu experiencia de Control de Gastos</p>
     </div>
   </header>
 
-  <div class="tabs">
-    <button
-      type="button"
-      class="tab"
-      [class.active]="tipo() === 'categoria'"
-      (click)="cambiarTipo('categoria')"
-    >
-      🏷️ Categorías
-    </button>
-    <button
-      type="button"
-      class="tab"
-      [class.active]="tipo() === 'metodoPago'"
-      (click)="cambiarTipo('metodoPago')"
-    >
-      💳 Métodos de pago
-    </button>
-  </div>
+  <nav class="section-nav" aria-label="Secciones de parametrizaciones">
+    <button type="button" class="section-tab" [class.active]="seccion() === 'presupuesto'" (click)="cambiarSeccion('presupuesto')">📊 Presupuesto</button>
+    <button type="button" class="section-tab" [class.active]="seccion() === 'parametros'" (click)="cambiarSeccion('parametros')">⚙️ Parámetros</button>
+    <button type="button" class="section-tab" [class.active]="seccion() === 'moneda'" (click)="cambiarSeccion('moneda')">💱 Moneda activa</button>
+    <button type="button" class="section-tab" [class.active]="seccion() === 'portales'" (click)="cambiarSeccion('portales')">💳 Portales de pago</button>
+  </nav>
 
-  @if (mensaje()) {
-    <p class="alert alert-ok" role="status">{{ mensaje() }}</p>
-  }
-  @if (error()) {
-    <p class="alert alert-error" role="alert">{{ error() }}</p>
-  }
+  @if (mensaje()) { <p class="alert alert-ok" role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
 
-  <!-- Alta -->
-  <form class="add-row" (ngSubmit)="agregar()">
-    <input
-      type="text"
-      [placeholder]="tipo() === 'categoria' ? 'Nueva categoría...' : 'Nuevo método de pago...'"
-      [ngModel]="nuevo()"
-      (ngModelChange)="nuevo.set($event)"
-      name="nuevo"
-    />
-    <button type="submit" class="btn btn-primary">+ Agregar</button>
-  </form>
-
-  @if (cargando()) {
-    <section class="card">
-      <p class="empty">Cargando parámetros…</p>
+  @if (seccion() === 'presupuesto') {
+    <section class="card empty-section" aria-label="Presupuesto">
+      <div class="empty-icon">📊</div>
+      <h2>Presupuesto</h2>
+      <p>Esta sección está preparada para una próxima funcionalidad.</p>
     </section>
-  } @else {
-  <!-- Lista -->
-  <section class="card">
-    @if (lista().length === 0) {
-      <p class="empty">No hay valores. Agrega el primero.</p>
-    } @else {
-      <ul class="param-list">
-        @for (param of lista(); track param.id) {
-          <li class="param-item">
-            @if (editandoId() === param.id) {
-              <input
-                class="edit-input"
-                type="text"
-                [ngModel]="editandoValor()"
-                (ngModelChange)="editandoValor.set($event)"
-                [ngModelOptions]="{ standalone: true }"
-              />
+  }
+
+  @if (seccion() === 'parametros') {
+    <section class="section-content">
+      <h2>Administración de parámetros</h2>
+      <p class="subtitle">Gestiona las categorías y métodos de pago que utilizas al registrar tus gastos.</p>
+      <div class="tabs">
+        <button type="button" class="tab" [class.active]="tipo() === 'categoria'" (click)="cambiarTipo('categoria')">🏷️ Categorías</button>
+        <button type="button" class="tab" [class.active]="tipo() === 'metodoPago'" (click)="cambiarTipo('metodoPago')">💳 Métodos de pago</button>
+      </div>
+      <form class="add-row" (ngSubmit)="agregar()">
+        <input type="text" [placeholder]="tipo() === 'categoria' ? 'Nueva categoría...' : 'Nuevo método de pago...'" [ngModel]="nuevo()" (ngModelChange)="nuevo.set($event)" name="nuevo" />
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">+ Agregar</button>
+      </form>
+      @if (cargando()) {
+        <section class="card"><p class="empty">Cargando parámetros…</p></section>
+      } @else {
+        <section class="card">
+          @if (lista().length === 0) {
+            <p class="empty">No hay valores. Agrega el primero.</p>
+          } @else {
+            <ul class="param-list">
+              @for (param of lista(); track param.id) {
+                <li class="param-item">
+                  @if (editandoId() === param.id) {
+                    <input class="edit-input" type="text" [ngModel]="editandoValor()" (ngModelChange)="editandoValor.set($event)" [ngModelOptions]="{ standalone: true }" />
+                    <div class="param-actions">
+                      <button type="button" class="mini-btn save" (click)="guardarEdicion()">Guardar</button>
+                      <button type="button" class="mini-btn" (click)="cancelarEdicion()">Cancelar</button>
+                    </div>
+                  } @else {
+                    <span class="param-name">{{ param.nombre }}</span>
+                    <div class="param-actions">
+                      <button type="button" class="mini-btn" (click)="empezarEdicion(param)">Editar</button>
+                      <button type="button" class="mini-btn danger" (click)="eliminar(param)">Eliminar</button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </section>
+  }
+
+  @if (seccion() === 'moneda') {
+    <section class="section-content">
+      <h2>Moneda activa</h2>
+      <p class="subtitle">La selección se aplica en toda la aplicación y conserva la conversión actual desde COP.</p>
+      <div class="card currency-card">
+        <label for="active-currency">Moneda para visualizar los valores</label>
+        <select id="active-currency" class="field" [ngModel]="monedas.moneda().codigo" (ngModelChange)="monedas.setMoneda($event)" [ngModelOptions]="{ standalone: true }">
+          @for (moneda of monedas.disponibles; track moneda.codigo) {
+            <option [value]="moneda.codigo">{{ moneda.simbolo }} {{ moneda.codigo }} — {{ moneda.nombre }}</option>
+          }
+        </select>
+        <div class="rate-info">
+          <div><span class="muted">Origen de la tasa</span><strong>{{ tasas.origen() }}</strong></div>
+          <div><span class="muted">1 USD equivale a</span><strong>{{ tasas.tasas()['USD'] | number:'1.2-2' }} COP</strong></div>
+          <div><span class="muted">1 EUR equivale a</span><strong>{{ tasas.tasas()['EUR'] | number:'1.2-2' }} COP</strong></div>
+          @if (tasas.ultimaActualizacion(); as fecha) {
+            <div><span class="muted">Última actualización</span><strong>{{ fecha | date:'dd/MM/yyyy HH:mm' }}</strong></div>
+          }
+        </div>
+        @if (tasas.error()) { <p class="inline-warning">{{ tasas.error() }}</p> }
+        <button type="button" class="btn btn-primary refresh-btn" (click)="actualizarTasas()" [disabled]="tasas.cargando()">
+          {{ tasas.cargando() ? 'Actualizando…' : '↻ Actualizar tasa de cambio' }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (seccion() === 'portales') {
+    <section class="section-content">
+      <h2>Portales de pago</h2>
+      <p class="subtitle">Guarda los sitios que utilizas habitualmente. Cada usuario administra sus propios enlaces.</p>
+      <form class="card portal-form" (ngSubmit)="agregarPortal()">
+        <label for="portal-name">Nombre del portal</label>
+        <input id="portal-name" class="field" type="text" placeholder="Ej. Mi banco, servicios públicos…" [ngModel]="portalNombre()" (ngModelChange)="portalNombre.set($event)" name="portalNombre" required maxlength="80" />
+        <label for="portal-url">Dirección web (URL)</label>
+        <input id="portal-url" class="field" type="url" placeholder="https://..." [ngModel]="portalUrl()" (ngModelChange)="portalUrl.set($event)" name="portalUrl" required />
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">+ Guardar portal</button>
+      </form>
+
+      @if (cargandoPortales()) {
+        <section class="card"><p class="empty">Cargando portales…</p></section>
+      } @else if (portales().length === 0) {
+        <section class="card"><p class="empty">Todavía no tienes portales configurados. Agrega el primero arriba.</p></section>
+      } @else {
+        <section class="portal-list">
+          @for (portal of portales(); track portal.id) {
+            <article class="card portal-item">
+              <div class="portal-details"><strong>{{ portal.nombre }}</strong><span>{{ portal.url }}</span></div>
               <div class="param-actions">
-                <button
-                  type="button"
-                  class="mini-btn save"
-                  (click)="guardarEdicion()"
-                >
-                  Guardar
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn"
-                  (click)="cancelarEdicion()"
-                >
-                  Cancelar
-                </button>
+                <button type="button" class="mini-btn save" (click)="seleccionarPortal(portal)">Abrir aquí</button>
+                <a class="mini-btn" [href]="portal.url" target="_blank" rel="noopener noreferrer">Nueva pestaña ↗</a>
+                <button type="button" class="mini-btn danger" (click)="eliminarPortal(portal)">Eliminar</button>
               </div>
-            } @else {
-              <span class="param-name">{{ param.nombre }}</span>
-              <div class="param-actions">
-                <button
-                  type="button"
-                  class="mini-btn"
-                  (click)="empezarEdicion(param)"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn danger"
-                  (click)="eliminar(param)"
-                >
-                  Eliminar
-                </button>
-              </div>
-            }
-          </li>
-        }
-      </ul>
-    }
-  </section>
+            </article>
+          }
+        </section>
+      }
+
+      @if (portalSeleccionado(); as portal) {
+        <section class="card embedded-panel">
+          <div class="embedded-heading">
+            <div><h3>{{ portal.nombre }}</h3><p class="subtitle">Vista integrada del portal</p></div>
+            <button type="button" class="mini-btn" (click)="portalSeleccionado.set(null)">Cerrar</button>
+          </div>
+          <p class="inline-warning">Algunos bancos y pasarelas impiden la visualización integrada. Si no carga, utiliza «Nueva pestaña».</p>
+          <iframe class="payment-frame" [src]="urlSegura(portal.url)" [title]="'Portal de pago: ' + portal.nombre" sandbox="allow-forms allow-scripts allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>
+        </section>
+      }
+    </section>
   }
 </div>

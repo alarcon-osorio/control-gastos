@@ -11,14 +11,14 @@ function fechaMesActual(dia: number): string {
 
 function crearSupabasePresupuestoMock() {
   const query = {
-    select: vi.fn('select').mockReturnValue(undefined),
-    eq: vi.fn('eq'),
-    maybeSingle: vi.fn('maybeSingle').mockResolvedValue({ data: null, error: null }),
-    upsert: vi.fn('upsert').mockResolvedValue({ data: null, error: null }),
+    select: vi.fn().mockReturnValue(undefined),
+    eq: vi.fn(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+    upsert: vi.fn().mockResolvedValue({ data: null, error: null }),
   };
   query.select.mockReturnValue(query);
   query.eq.mockReturnValue(query);
-  return { from: vi.fn('from').mockReturnValue(query), query };
+  return { from: vi.fn().mockReturnValue(query), query };
 }
 
 describe('PresupuestoService', () => {

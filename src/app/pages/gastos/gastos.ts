@@ -53,7 +53,7 @@ export class Gastos {
     void Promise.all([
       this.gastosService.cargar(this.usuarioId),
       this.parametros.cargar(this.usuarioId),
-    ]).catch((e: unknown) => this.error.set(e instanceof Error ? e.message : 'No fue posible cargar la información.'))
+    ]).catch(() => undefined)
       .finally(() => this.cargando.set(false));
   }
 

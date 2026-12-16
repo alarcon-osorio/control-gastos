@@ -17,10 +17,43 @@
   @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
 
   @if (seccion() === 'presupuesto') {
-    <section class="card empty-section" aria-label="Presupuesto">
-      <div class="empty-icon">📊</div>
-      <h2>Presupuesto</h2>
-      <p>Esta sección está preparada para una próxima funcionalidad.</p>
+    <section class="section-content" aria-label="Presupuesto mensual">
+      <h2>Presupuesto mensual</h2>
+      <p class="subtitle">Consulta y configura el presupuesto de cada mes. Los valores se guardan en Supabase por usuario y mes.</p>
+
+      <form class="card budget-form" (ngSubmit)="guardarPresupuesto()">
+        <label for="budget-month">Mes</label>
+        <input id="budget-month" class="field" type="month" [ngModel]="mesPresupuesto()" (ngModelChange)="cambiarMesPresupuesto($event)" name="mesPresupuesto" required />
+
+        <label for="budget-amount">Presupuesto del mes (COP)</label>
+        <input id="budget-amount" class="field" type="number" min="0" step="1000" inputmode="numeric" [ngModel]="montoPresupuesto()" (ngModelChange)="montoPresupuesto.set($event)" name="montoPresupuesto" placeholder="Ej. 13000000" required />
+
+        <div class="budget-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="guardandoPresupuesto() || !mesPresupuesto() || montoPresupuesto() === ''">
+            {{ guardandoPresupuesto() ? 'Guardando…' : 'Guardar presupuesto' }}
+          </button>
+        </div>
+      </form>
+
+      <section class="card budget-history">
+        <h3>Presupuestos registrados por mes</h3>
+        @if (cargandoPresupuestos()) {
+          <p class="empty">Consultando Supabase…</p>
+        } @else if (presupuestosMensuales().length === 0) {
+          <p class="empty">No hay presupuestos mensuales registrados.</p>
+        } @else {
+          <ul class="budget-list">
+            @for (presupuesto of presupuestosMensuales(); track presupuesto.mes) {
+              <li>
+                <button type="button" class="budget-row" [class.selected]="mesPresupuesto() === presupuesto.mes" (click)="seleccionarMesPresupuesto(presupuesto)">
+                  <span>{{ formatearMes(presupuesto.mes) }}</span>
+                  <strong>{{ presupuesto.monto | number:'1.0-0' }} COP</strong>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
     </section>
   }
 

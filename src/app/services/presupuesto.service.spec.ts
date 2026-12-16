@@ -11,14 +11,14 @@ function fechaMesActual(dia: number): string {
 
 function crearSupabasePresupuestoMock() {
   const query = {
-    select: jasmine.createSpy('select').and.returnValue(undefined),
-    eq: jasmine.createSpy('eq'),
-    maybeSingle: jasmine.createSpy('maybeSingle').and.resolveTo({ data: null, error: null }),
-    upsert: jasmine.createSpy('upsert').and.resolveTo({ data: null, error: null }),
+    select: vi.fn('select').mockReturnValue(undefined),
+    eq: vi.fn('eq'),
+    maybeSingle: vi.fn('maybeSingle').mockResolvedValue({ data: null, error: null }),
+    upsert: vi.fn('upsert').mockResolvedValue({ data: null, error: null }),
   };
-  query.select.and.returnValue(query);
-  query.eq.and.returnValue(query);
-  return { from: jasmine.createSpy('from').and.returnValue(query), query };
+  query.select.mockReturnValue(query);
+  query.eq.mockReturnValue(query);
+  return { from: vi.fn('from').mockReturnValue(query), query };
 }
 
 describe('PresupuestoService', () => {
@@ -76,7 +76,7 @@ describe('PresupuestoService', () => {
     expect(localStorage.getItem(claveActual('u-1'))).toBe('500000');
     expect(localStorage.getItem('gastos:presupuesto:u-1')).toBeNull();
     expect(supabaseMock.query.upsert).toHaveBeenCalledWith(
-      jasmine.objectContaining({ usuario_id: 'u-1', monto: 500000 }),
+      expect.objectContaining({ usuario_id: 'u-1', monto: 500000 }),
       { onConflict: 'usuario_id,mes' },
     );
   });

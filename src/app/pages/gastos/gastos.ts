@@ -76,6 +76,14 @@ export class Gastos {
     this.gastosService.gastosPorUsuario(this.usuarioId),
   );
 
+  /** Meses con registros, conservado como API interna para compatibilidad. */
+  readonly mesesDisponibles = computed(() => {
+    const meses = new Set(this.todos().map((g) => g.fecha.slice(0, 7)));
+    return [...meses].sort((a, b) => b.localeCompare(a));
+  });
+  readonly meses = this.mesesDisponibles;
+  readonly mesesFiltro = this.mesesDisponibles;
+
   /** Gastos filtrados. */
   readonly gastosFiltrados = computed(() => {
     const cat = this.filtroCategoria();

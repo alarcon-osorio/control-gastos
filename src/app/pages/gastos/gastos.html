@@ -7,12 +7,20 @@
     <a routerLink="/gastos/nuevo" class="btn btn-primary">+ Nuevo gasto</a>
   </header>
 
+  @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
+  @if (mensaje()) { <p class="alert alert-ok" role="status">{{ mensaje() }}</p> }
+
   @if (cargando()) {
     <div class="card loading-card">
       <p class="empty">Cargando tus gastos…</p>
     </div>
   } @else {
   <section class="filters" aria-label="Filtros de gastos">
+    <div class="month-nav" aria-label="Seleccionar mes">
+      <button type="button" class="month-btn" aria-label="Mes anterior" (click)="cambiarMes(-1)">‹</button>
+      <span class="month-label">{{ mesLegible }}</span>
+      <button type="button" class="month-btn" aria-label="Mes siguiente" (click)="cambiarMes(1)">›</button>
+    </div>
     <div class="filters-head">
       <span class="filters-title">Filtros</span>
       @if (hayFiltros()) {
@@ -54,18 +62,6 @@
           <span class="chevron" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="filter" [class.activo]="filtroMes()">
-        <label for="fmes">Mes</label>
-        <div class="control-wrap">
-          <input
-            id="fmes"
-            type="month"
-            [ngModel]="filtroMes()"
-            (ngModelChange)="filtroMes.set($event ?? '')"
-            [ngModelOptions]="{ standalone: true }"
-          />
-        </div>
-      </div>
       <button
         type="button"
         class="btn-clear"
@@ -82,6 +78,46 @@
     <span>Total mostrado</span>
     <strong>{{ formatearMoneda(totalFiltrado()) }}</strong>
   </div>
+
+  <!-- Portales de pago -->
+  <section class="portales-section">
+    <div class="portales-heading"><h2>Portales de pago</h2><p class="subtitle">Accede a tus sitios habituales desde Gastos.</p></div>
+    <form class="card portal-form" (ngSubmit)="guardarPortal()">
+      <h3>{{ portalEditandoId() ? 'Editar portal' : 'Agregar portal' }}</h3>
+      <label for="portal-name">Nombre</label>
+      <input id="portal-name" class="portal-field" type="text" [ngModel]="portalNombre()" (ngModelChange)="portalNombre.set($event)" name="portalNombre" required maxlength="80" placeholder="Ej. Mi banco" />
+      <label for="portal-url">Dirección web</label>
+      <input id="portal-url" class="portal-field" type="url" [ngModel]="portalUrl()" (ngModelChange)="portalUrl.set($event)" name="portalUrl" required placeholder="https://..." />
+      <div class="portal-form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="guardandoPortal()">{{ guardandoPortal() ? 'Guardando…' : portalEditandoId() ? 'Guardar cambios' : '+ Agregar portal' }}</button>
+        @if (portalEditandoId()) { <button type="button" class="btn-clear" (click)="cancelarEdicionPortal()">Cancelar</button> }
+      </div>
+    </form>
+    @if (cargandoPortales()) { <div class="card"><p class="empty">Cargando portales…</p></div> }
+    @else if (portales().length === 0) { <div class="card"><p class="empty">Todavía no tienes portales configurados.</p></div> }
+    @else {
+      <ul class="portal-list">
+        @for (portal of portales(); track portal.id) {
+          <li class="card portal-item">
+            <strong class="portal-name">{{ portal.nombre }}</strong>
+            <div class="portal-actions">
+              <button type="button" class="mini-btn primary" (click)="seleccionarPortal(portal)">Abrir aquí</button>
+              <button type="button" class="mini-btn" (click)="editarPortal(portal)">Editar</button>
+              <a class="mini-btn" [href]="portal.url" target="_blank" rel="noopener noreferrer">Abrir externo ↗</a>
+              <button type="button" class="mini-btn danger" (click)="eliminarPortal(portal)">Eliminar</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+    @if (portalSeleccionado(); as portal) {
+      <section class="card embedded-panel">
+        <div class="embedded-heading"><h3>{{ portal.nombre }}</h3><button type="button" class="mini-btn" (click)="portalSeleccionado.set(null)">Cerrar</button></div>
+        <p class="inline-warning">Si el sitio impide mostrarse dentro de otra página, utiliza «Abrir externo». Esa restricción la define el propio portal.</p>
+        <iframe class="payment-frame" [src]="urlSegura(portal.url)" [title]="'Portal de pago: ' + portal.nombre" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" referrerpolicy="no-referrer"></iframe>
+      </section>
+    }
+  </section>
 
   <!-- Lista -->
   @if (gastosFiltrados().length === 0) {

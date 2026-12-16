@@ -137,6 +137,10 @@ describe('PresupuestoService', () => {
     });
     service = TestBed.inject(PresupuestoService);
 
+    // Ejecuta el effect raíz de Angular: la carga inicial no se dispara
+    // hasta que el entorno de pruebas vacía la cola de efectos.
+    TestBed.flushEffects();
+
     // La carga remota simulada responde sin fila y usa el respaldo local.
     await Promise.resolve();
     await Promise.resolve();

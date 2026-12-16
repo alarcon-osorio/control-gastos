@@ -91,6 +91,13 @@ export class Parametros {
     }
   }
 
+  moverMesPresupuesto(delta: number): void {
+    const [year, month] = this.mesPresupuesto().split('-').map(Number);
+    const fecha = new Date(year, month - 1 + delta, 1);
+    const mes = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+    this.cambiarMesPresupuesto(mes);
+  }
+
   cambiarMesPresupuesto(mes: string): void {
     this.mesPresupuesto.set(mes);
     const existente = this.presupuestosMensuales().find((item) => item.mes === mes);

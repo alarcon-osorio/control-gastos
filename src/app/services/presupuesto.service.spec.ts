@@ -123,7 +123,20 @@ describe('PresupuestoService', () => {
   });
 
   it('debería migrar el respaldo anterior al mes actual una sola vez', async () => {
+    // Crear el servicio después de preparar el respaldo legado, para que
+    // la carga inicial lea el dato que existía antes de iniciar la aplicación.
+    TestBed.resetTestingModule();
     localStorage.setItem('gastos:presupuesto:u-1', '420000');
+    TestBed.configureTestingModule({
+      providers: [
+        PresupuestoService,
+        { provide: SUPABASE, useValue: supabaseMock },
+        { provide: AuthService, useValue: authMock },
+        { provide: GastosService, useValue: gastosMock },
+      ],
+    });
+    service = TestBed.inject(PresupuestoService);
+
     // La carga remota simulada responde sin fila y usa el respaldo local.
     await Promise.resolve();
     await Promise.resolve();

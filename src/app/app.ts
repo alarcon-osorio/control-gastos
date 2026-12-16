@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { BiometricSessionService } from './services/biometric-session.service';
+import { OtaUpdateService } from './services/ota-update.service';
 
 @Component({
   selector: 'app-root',
@@ -36,10 +37,15 @@ import { BiometricSessionService } from './services/biometric-session.service';
 })
 export class App implements OnInit {
   readonly biometrica = inject(BiometricSessionService);
+  private readonly ota = inject(OtaUpdateService);
 
   ngOnInit(): void {
     if (this.biometrica.requiereDesbloqueo()) {
       void this.biometrica.desbloquear();
     }
+
+    // Confirma primero que el bundle actual arrancó correctamente.
+    // Solo después consulta si existe una actualización OTA.
+    void this.ota.confirmarAppLista().then(() => this.ota.checkForUpdate());
   }
 }

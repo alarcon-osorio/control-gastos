@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -7,7 +6,6 @@ import { GastosService } from '../../services/gastos.service';
 import { ParametrosService } from '../../services/parametros.service';
 import { MonedasService } from '../../services/monedas.service';
 import { Gasto } from '../../models/gasto';
-import { PortalesPagoService, PortalPago } from '../../services/portales-pago.service';
 
 /** Mes actual en formato YYYY-MM. */
 function mesActual(): string {
@@ -26,8 +24,6 @@ export class Gastos {
   private readonly gastosService = inject(GastosService);
   private readonly parametros = inject(ParametrosService);
   readonly monedas = inject(MonedasService);
-  private readonly portalesService = inject(PortalesPagoService);
-  private readonly sanitizer = inject(DomSanitizer);
 
   private readonly usuarioId = this.auth.usuario()!.id;
 
@@ -35,15 +31,6 @@ export class Gastos {
   readonly filtroCategoria = signal('');
   readonly filtroMetodo = signal('');
   readonly filtroMes = signal(mesActual());
-  readonly portalNombre = signal('');
-  readonly portalUrl = signal('');
-  readonly portalEditandoId = signal<string | null>(null);
-  readonly portalSeleccionado = signal<PortalPago | null>(null);
-  readonly portales = this.portalesService.portales;
-  readonly cargandoPortales = signal(false);
-  readonly guardandoPortal = signal(false);
-  readonly error = signal('');
-  readonly mensaje = signal('');
   /** Alias para compatibilidad con distintos nombres de filtro por fecha/mes. */
   readonly filtroFecha = this.filtroMes;
   readonly filtroMesAnio = this.filtroMes;
@@ -66,7 +53,6 @@ export class Gastos {
     void Promise.all([
       this.gastosService.cargar(this.usuarioId),
       this.parametros.cargar(this.usuarioId),
-      this.cargarPortales(),
     ]).catch((e: unknown) => this.error.set(e instanceof Error ? e.message : 'No fue posible cargar la información.'))
       .finally(() => this.cargando.set(false));
   }
@@ -126,53 +112,6 @@ export class Gastos {
     this.filtroCategoria.set('');
     this.filtroMetodo.set('');
     this.filtroMes.set(mesActual());
-  }
-
-  async cargarPortales(): Promise<void> {
-    this.cargandoPortales.set(true);
-    try { await this.portalesService.cargar(this.usuarioId); }
-    finally { this.cargandoPortales.set(false); }
-  }
-
-  async guardarPortal(): Promise<void> {
-    this.error.set(''); this.mensaje.set(''); this.guardandoPortal.set(true);
-    try {
-      const id = this.portalEditandoId();
-      const resultado = id
-        ? await this.portalesService.actualizar(this.usuarioId, id, this.portalNombre(), this.portalUrl())
-        : await this.portalesService.agregar(this.usuarioId, this.portalNombre(), this.portalUrl());
-      if (!resultado.ok) { this.error.set(resultado.mensaje); return; }
-      this.mensaje.set(id ? 'Portal actualizado correctamente.' : 'Portal agregado correctamente.');
-      this.cancelarEdicionPortal();
-    } catch { this.error.set('No fue posible guardar el portal.'); }
-    finally { this.guardandoPortal.set(false); }
-  }
-
-  editarPortal(portal: PortalPago): void {
-    this.portalEditandoId.set(portal.id);
-    this.portalNombre.set(portal.nombre);
-    this.portalUrl.set(portal.url);
-    this.portalSeleccionado.set(null);
-  }
-
-  cancelarEdicionPortal(): void {
-    this.portalEditandoId.set(null); this.portalNombre.set(''); this.portalUrl.set('');
-  }
-
-  seleccionarPortal(portal: PortalPago): void { this.portalSeleccionado.set(portal); }
-
-  urlSegura(url: string): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  }
-
-  async eliminarPortal(portal: PortalPago): Promise<void> {
-    this.error.set('');
-    try {
-      await this.portalesService.eliminar(portal.id);
-      if (this.portalSeleccionado()?.id === portal.id) this.portalSeleccionado.set(null);
-      if (this.portalEditandoId() === portal.id) this.cancelarEdicionPortal();
-      this.mensaje.set('Portal eliminado.');
-    } catch { this.error.set('No fue posible eliminar el portal.'); }
   }
 
   formatearMoneda(montoCOP: number): string {

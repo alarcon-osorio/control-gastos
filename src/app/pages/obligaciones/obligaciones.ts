@@ -35,6 +35,7 @@ export class Obligaciones {
 
   // --- Formulario de nueva obligación ---
   readonly formAbierto = signal(false);
+  readonly editandoId = signal<number | null>(null);
   readonly nuevoNombre = signal('');
   readonly nuevoMonto = signal('');
   readonly nuevoGrupo = signal<GrupoObligacion>(10);
@@ -111,12 +112,25 @@ export class Obligaciones {
 
   // --- Alta de obligaciones ---
   abrirFormulario(): void {
+    this.editandoId.set(null);
+    this.limpiarFormulario();
+    this.formAbierto.set(true);
+    this.error.set('');
+  }
+
+  editar(obligacion: Obligacion): void {
+    this.editandoId.set(obligacion.id);
+    this.nuevoNombre.set(obligacion.nombre);
+    this.nuevoMonto.set(String(obligacion.monto));
+    this.nuevoGrupo.set(obligacion.diaPago);
+    this.nuevaCategoria.set(obligacion.categoria);
     this.formAbierto.set(true);
     this.error.set('');
   }
 
   cerrarFormulario(): void {
     this.formAbierto.set(false);
+    this.editandoId.set(null);
     this.limpiarFormulario();
   }
 
@@ -144,14 +158,22 @@ export class Obligaciones {
       return;
     }
     try {
-      await this.obligacionesService.agregar({
-        usuarioId: this.usuarioId,
+      const cambios = {
         nombre,
         monto,
         diaPago: this.nuevoGrupo(),
         categoria: this.nuevaCategoria(),
-        activa: true,
-      });
+      };
+      const id = this.editandoId();
+      if (id !== null) {
+        await this.obligacionesService.actualizar(id, cambios);
+      } else {
+        await this.obligacionesService.agregar({
+          usuarioId: this.usuarioId,
+          ...cambios,
+          activa: true,
+        });
+      }
       this.cerrarFormulario();
     } catch (e) {
       this.error.set(this.mensajeError(e));

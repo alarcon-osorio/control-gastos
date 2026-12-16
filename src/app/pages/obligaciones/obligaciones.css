@@ -248,11 +248,7 @@
 .oblig-item:hover .mini-btn {
   opacity: 1;
 }
-.mini-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: var(--error);
-  border-color: var(--danger);
-}
+
 
 /* Formulario */
 .form-card h2 {
@@ -323,5 +319,5 @@
 .back-btn:hover { color:var(--text); }
 .form-page-head { margin-bottom:1rem; }
 .form-card { margin-top:.5rem; }
-.mini-btn.danger { color:#fff; background:#dc2626; border-color:#dc2626; opacity:1; }
-.mini-btn.danger:hover { background:#b91c1c; border-color:#b91c1c; color:#fff; }
+.mini-btn.edit-btn { opacity: 1; color: var(--muted); background: transparent; border-color: var(--border); font-size: 1rem; }
+.mini-btn.edit-btn:hover { color: var(--primary); border-color: var(--primary); background: rgba(99, 102, 241, 0.12); }

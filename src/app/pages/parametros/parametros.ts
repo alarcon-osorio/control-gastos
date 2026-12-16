@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
@@ -12,7 +13,7 @@ type Seccion = 'presupuesto' | 'parametros' | 'moneda' | 'portales';
 
 @Component({
   selector: 'app-parametros',
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe, DecimalPipe],
   templateUrl: './parametros.html',
   styleUrl: './parametros.css',
 })

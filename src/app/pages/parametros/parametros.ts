@@ -8,6 +8,13 @@ import { MonedasService } from '../../services/monedas.service';
 import { TasasService } from '../../services/tasas.service';
 import { Parametro, TipoParametro } from '../../models/parametro';
 import { PortalesPagoService, PortalPago } from '../../services/portales-pago.service';
+import { SUPABASE } from '../../services/supabase.client';
+
+interface PresupuestoMensual {
+  mes: string;
+  monto: number;
+  actualizado_en?: string;
+}
 
 type Seccion = 'presupuesto' | 'parametros' | 'moneda' | 'portales';
 
@@ -24,6 +31,7 @@ export class Parametros {
   readonly tasas = inject(TasasService);
   private readonly portalesService = inject(PortalesPagoService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly supabase = inject(SUPABASE);
 
   private readonly usuarioId = this.auth.usuario()!.id;
   readonly seccion = signal<Seccion>('presupuesto');
@@ -43,6 +51,11 @@ export class Parametros {
   readonly portales = this.portalesService.portales;
   readonly cargandoPortales = signal(false);
   readonly guardandoPortal = signal(false);
+  readonly presupuestosMensuales = signal<PresupuestoMensual[]>([]);
+  readonly mesPresupuesto = signal(new Date().toISOString().slice(0, 7));
+  readonly montoPresupuesto = signal<number | ''>('');
+  readonly cargandoPresupuestos = signal(false);
+  readonly guardandoPresupuesto = signal(false);
 
 
   readonly lista = computed(() =>
@@ -54,6 +67,74 @@ export class Parametros {
       .catch(() => this.error.set('No fue posible cargar los parámetros.'))
       .finally(() => this.cargando.set(false));
     void this.cargarPortales();
+    void this.cargarPresupuestos();
+  }
+
+  async cargarPresupuestos(): Promise<void> {
+    this.cargandoPresupuestos.set(true);
+    this.error.set('');
+    try {
+      const { data, error } = await this.supabase
+        .from('presupuestos')
+        .select('mes, monto, actualizado_en')
+        .eq('usuario_id', this.usuarioId)
+        .order('mes', { ascending: false });
+      if (error) throw error;
+      const registros = (data ?? []) as PresupuestoMensual[];
+      this.presupuestosMensuales.set(registros);
+      const actual = registros.find((item) => item.mes === this.mesPresupuesto());
+      this.montoPresupuesto.set(actual ? Number(actual.monto) : '');
+    } catch {
+      this.error.set('No fue posible consultar los presupuestos mensuales en Supabase.');
+    } finally {
+      this.cargandoPresupuestos.set(false);
+    }
+  }
+
+  cambiarMesPresupuesto(mes: string): void {
+    this.mesPresupuesto.set(mes);
+    const existente = this.presupuestosMensuales().find((item) => item.mes === mes);
+    this.montoPresupuesto.set(existente ? Number(existente.monto) : '');
+  }
+
+  seleccionarMesPresupuesto(presupuesto: PresupuestoMensual): void {
+    this.mesPresupuesto.set(presupuesto.mes);
+    this.montoPresupuesto.set(Number(presupuesto.monto));
+  }
+
+  formatearMes(mes: string): string {
+    const [year, month] = mes.split('-').map(Number);
+    return new Date(year, month - 1, 1).toLocaleDateString('es-CO', {
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  async guardarPresupuesto(): Promise<void> {
+    const monto = Number(this.montoPresupuesto());
+    const mes = this.mesPresupuesto();
+    if (!mes || this.montoPresupuesto() === '' || !Number.isFinite(monto) || monto < 0) {
+      this.error.set('Ingresa un mes y un presupuesto válido.');
+      return;
+    }
+    this.error.set('');
+    this.mensaje.set('');
+    this.guardandoPresupuesto.set(true);
+    try {
+      const { error } = await this.supabase.from('presupuestos').upsert({
+        usuario_id: this.usuarioId,
+        mes,
+        monto,
+        actualizado_en: new Date().toISOString(),
+      }, { onConflict: 'usuario_id,mes' });
+      if (error) throw error;
+      this.mensaje.set('Presupuesto mensual guardado correctamente.');
+      await this.cargarPresupuestos();
+    } catch {
+      this.error.set('No fue posible guardar el presupuesto en Supabase.');
+    } finally {
+      this.guardandoPresupuesto.set(false);
+    }
   }
 
   cambiarSeccion(seccion: Seccion): void {

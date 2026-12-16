@@ -126,43 +126,5 @@ export class Parametros {
       : 'No se obtuvo una tasa en línea; se mantienen los valores de referencia.');
   }
 
-  async agregarPortal(): Promise<void> {
-    this.error.set('');
-    this.mensaje.set('');
-    this.guardando.set(true);
-    try {
-      const resultado = await this.portalesService.agregar(
-        this.usuarioId, this.portalNombre(), this.portalUrl(),
-      );
-      if (!resultado.ok) {
-        this.error.set(resultado.mensaje);
-        return;
-      }
-      this.portalNombre.set('');
-      this.portalUrl.set('');
-      this.mensaje.set('Portal agregado correctamente.');
-    } catch {
-      this.error.set('No fue posible guardar el portal. Verifica que la migración de Supabase esté aplicada.');
-    } finally {
-      this.guardando.set(false);
-    }
-  }
 
-  seleccionarPortal(portal: PortalPago): void {
-    this.portalSeleccionado.set(portal);
-  }
-
-  urlSegura(url: string): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  }
-
-  async eliminarPortal(portal: PortalPago): Promise<void> {
-    try {
-      await this.portalesService.eliminar(portal.id);
-      if (this.portalSeleccionado()?.id === portal.id) this.portalSeleccionado.set(null);
-      this.mensaje.set('Portal eliminado.');
-    } catch {
-      this.error.set('No fue posible eliminar el portal.');
-    }
-  }
 }

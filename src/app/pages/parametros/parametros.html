@@ -22,8 +22,12 @@
       <p class="subtitle">Consulta y configura el presupuesto de cada mes. Los valores se guardan en Supabase por usuario y mes.</p>
 
       <form class="card budget-form" (ngSubmit)="guardarPresupuesto()">
-        <label for="budget-month">Mes</label>
-        <input id="budget-month" class="field" type="month" [ngModel]="mesPresupuesto()" (ngModelChange)="cambiarMesPresupuesto($event)" name="mesPresupuesto" required />
+        <label>Mes</label>
+        <div class="month-nav" aria-label="Seleccionar mes del presupuesto">
+          <button type="button" class="month-btn" aria-label="Mes anterior" (click)="moverMesPresupuesto(-1)">‹</button>
+          <span class="month-label">{{ formatearMes(mesPresupuesto()) }}</span>
+          <button type="button" class="month-btn" aria-label="Mes siguiente" (click)="moverMesPresupuesto(1)">›</button>
+        </div>
 
         <label for="budget-amount">Presupuesto del mes (COP)</label>
         <input id="budget-amount" class="field" type="number" min="0" step="1000" inputmode="numeric" [ngModel]="montoPresupuesto()" (ngModelChange)="montoPresupuesto.set($event)" name="montoPresupuesto" placeholder="Ej. 13000000" required />
